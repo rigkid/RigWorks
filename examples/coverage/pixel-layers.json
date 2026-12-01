@@ -1,5 +1,5 @@
 {
-  "rig": "0.42.0",
+  "rig": "1.11.0",
   "document": {
     "title": "Pixel layers - canvas, palette, raster layer, tiles",
     "defaultUnit": "px"
@@ -38,7 +38,7 @@
       "id": "tile-layer",
       "components": {
         "rig.meta.named": { "name": "tile layer", "stableId": "tile-layer" },
-        "rig.pixel.layer": { "kind": "vector" },
+        "rig.pixel.layer": { "kind": "vector", "clipTo": "base-layer" },
         "rig.pixel.tile_set": {
           "palette": "palette",
           "tileWidth": 8, "tileHeight": 8, "tilesAcross": 8, "tileRows": 8,
