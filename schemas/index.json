@@ -1455,6 +1455,12 @@
           "type": "integer",
           "required": false,
           "meaning": "Copyright year of this product"
+        },
+        {
+          "name": "signature",
+          "type": "uint",
+          "required": false,
+          "meaning": "Printer signature multiple (0 = none; else 4, 8, or 16). Host draft."
         }
       ]
     },
@@ -9183,6 +9189,13 @@
           "type": "bool",
           "required": false,
           "meaning": "Optional. Invert mask; absent = false",
+          "absent": "false"
+        },
+        {
+          "name": "clipToBelow",
+          "type": "bool",
+          "required": false,
+          "meaning": "Optional. Clip this layer to the sibling below; absent = false",
           "absent": "false"
         },
         {

@@ -32,6 +32,9 @@ fields:
     minimum: 1000
     maximum: 9999
     meaning: "Copyright year of this product"
+  - name: "signature"
+    ref: "uint"
+    meaning: "Printer signature multiple (0 = none; else 4, 8, or 16). Host draft."
 ---
 # `rig.book.publication`
 
@@ -48,6 +51,7 @@ Field meanings follow ONIX for Books `PublishingDetail` and `Language`. This sch
 | `productForm` | enum | `hardcover` / `paperback` / `ebook` / `audiobook` / `other` | `ProductForm` (`BB` / `BC` / `ED` / `AJ` / ...) |
 | `cityOfPublication` | string | City as printed | `CityOfPublication` |
 | `copyrightYear` | int | Copyright year of this product | copyright year |
+| `signature` | uint | Printer signature multiple (`0` = none; else `4` / `8` / `16`). Host draft pending owner review. | — |
 
 All fields optional. Emit what the source has. An empty component is invalid - attach at least one field.
 

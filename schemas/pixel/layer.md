@@ -32,6 +32,10 @@ fields:
     ref: "bool"
     meaning: "Optional. Invert mask; absent = false"
     absent: "false"
+  - name: "clipToBelow"
+    ref: "bool"
+    meaning: "Optional. Clip this layer to the sibling below; absent = false"
+    absent: "false"
   - name: "groupParent"
     ref: "entity"
     meaning: "Optional. Compositor group parent; absent or none = root"
@@ -53,6 +57,7 @@ Compositor stack entry. Format when present.
 | `maskLayer` | entity | Alpha source layer when `maskSource=alpha` |
 | `maskPathEntity` | entity | Path entity when `maskSource=path` |
 | `invertMask` | bool | Optional. Invert mask; absent = false |
+| `clipToBelow` | bool | Optional. Clip this layer to the sibling below; absent = false |
 | `groupParent` | entity | Optional. Compositor group parent; absent or none = root |
 
 `groupParent` is **not** `parent` on [`rig.spatial.relationship`](../spatial/relationship.md) - different graph.

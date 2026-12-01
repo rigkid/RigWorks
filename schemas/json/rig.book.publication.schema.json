@@ -38,6 +38,9 @@
       "type": "integer",
       "minimum": 1000,
       "maximum": 9999
+    },
+    "signature": {
+      "$ref": "./_defs.schema.json#/$defs/uint"
     }
   },
   "description": "Publishing detail. Field meanings follow ONIX PublishingDetail. Publisher is an organisation entity.",
