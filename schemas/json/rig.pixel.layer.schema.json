@@ -41,8 +41,8 @@
     "invertMask": {
       "$ref": "./_defs.schema.json#/$defs/bool"
     },
-    "clipToBelow": {
-      "$ref": "./_defs.schema.json#/$defs/bool"
+    "clipTo": {
+      "$ref": "./_defs.schema.json#/$defs/entity"
     },
     "groupParent": {
       "$ref": "./_defs.schema.json#/$defs/entity"

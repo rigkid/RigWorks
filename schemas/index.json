@@ -9192,11 +9192,11 @@
           "absent": "false"
         },
         {
-          "name": "clipToBelow",
-          "type": "bool",
+          "name": "clipTo",
+          "type": "entity",
           "required": false,
-          "meaning": "Optional. Clip this layer to the sibling below; absent = false",
-          "absent": "false"
+          "meaning": "Optional. Clip this layer to another layer's coverage; absent or none = unclipped",
+          "absent": "or none = unclipped"
         },
         {
           "name": "groupParent",
