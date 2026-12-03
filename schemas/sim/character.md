@@ -33,8 +33,8 @@ fields:
     absent: "at rest"
   - name: "up"
     ref: "vec3"
-    meaning: "Optional. Up axis; absent = +Y"
-    absent: "+Y"
+    meaning: "Optional. Up axis; absent = root rig.spatial.frame up"
+    absent: "root rig.spatial.frame up"
   - name: "floorSnap"
     ref: "float"
     meaning: "Optional. Distance the motor snaps down onto a floor; absent = 0"
@@ -58,7 +58,7 @@ Kinematic capsule motor. Format when present.
 | `jumpSpeed` | float | Optional. Upward speed on jump, units per second; absent = 0 |
 | `grounded` | bool | Optional. Standing on a surface at save. Absent = the host probes on load |
 | `velocity` | vec3 | Optional. World-space velocity at load, units per second; absent = at rest |
-| `up` | vec3 | Optional. Up axis; absent = +Y |
+| `up` | vec3 | Optional. Up axis; absent = root [`rig.spatial.frame`](../spatial/frame.md) `up` |
 | `floorSnap` | float | Optional. Distance the motor snaps down onto a floor; absent = 0 |
 | `motion` | enum | Optional. `grounded` or `floating`; absent = `grounded` |
 

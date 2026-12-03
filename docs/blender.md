@@ -8,7 +8,7 @@ The document is the **evaluated** scene: spatial / geometry / render / animation
 
 | Blender idea | Rig |
 |--------------|-----|
-| Scene | Unparented [`rig.spatial.vertex`](../schemas/spatial/vertex.md) |
+| Scene | Unparented [`rig.spatial.vertex`](../schemas/spatial/vertex.md) + [`rig.spatial.frame`](../schemas/spatial/frame.md) (`3d`, `right`, `up: "+z"`, `forward: "+y"`, `frontFace: "ccw"`, `unit`) |
 | Collection | [`rig.spatial.group`](../schemas/spatial/group.md) |
 | Object name / scene path | [`rig.meta.named`](../schemas/meta/named.md) (`name`, `stableId`) |
 | Object parent + local matrix | [`rig.spatial.transform`](../schemas/spatial/transform.md) + [`rig.spatial.relationship`](../schemas/spatial/relationship.md) `parent` |
@@ -20,7 +20,7 @@ The document is the **evaluated** scene: spatial / geometry / render / animation
 | Curve (Bezier / NURBS) | [`rig.geometry.path3d`](../schemas/geometry/path3d.md) once resolved to commands, or [`rig.geometry.spline3d`](../schemas/geometry/spline3d.md) when it stays editable as NURBS |
 | NURBS surface | [`rig.geometry.nurbs_surface`](../schemas/geometry/nurbs-surface.md) |
 | Text object | [`rig.media.text`](../schemas/media/text.md). The font is a [`rig.media.asset_ref`](../schemas/media/asset-ref.md) (`kind` `font`) |
-| Camera (`lens`, `sensor`, ortho) | [`rig.spatial.camera`](../schemas/spatial/camera.md). Lens and sensor become `fovYDegrees` and `aspect`; ortho scale becomes `orthoHeight`. Both look along local -Z |
+| Camera (`lens`, `sensor`, ortho) | [`rig.spatial.camera`](../schemas/spatial/camera.md). Lens and sensor become `fovYDegrees` and `aspect`; ortho scale becomes `orthoHeight`. Align Blender's local −Z aim onto `+forward` (`+Y`) by multiplying local orientation on the right by `R_x(-90°)` |
 | Sun light | [`rig.render.light`](../schemas/render/light.md) `directional` |
 | Point / Spot light | Same light, `point` / `spot`. Spot angle and blend become `outerConeDegrees` / `innerConeDegrees` |
 | World HDRI background | [`rig.render.environment`](../schemas/render/environment.md) + [`rig.media.asset_ref`](../schemas/media/asset-ref.md) (`kind` `image`) |
@@ -33,9 +33,9 @@ The document is the **evaluated** scene: spatial / geometry / render / animation
 | Hidden object (`hide_viewport` / `hide_render`) | [`rig.render.visibility`](../schemas/render/visibility.md) on **that** entity (Rig hide does not inherit) |
 | Source `.blend` | One `asset_ref` (`kind` `model`) a writer merges authored transforms and visibility back onto |
 
-Axis, unit, time, and quaternion conversion sit at the edge. 3D is right-handed, +Y up ([document Axes](../schemas/document.md#axes)). Blender is right-handed, +Z up, so a point converts as `(x, y, z)` to `(x, z, -y)` and a rotation by conjugating with that basis change. Scene unit scale becomes `document.defaultUnit` (`1.0` with metres is `"m"`). Blender quaternions are `w, x, y, z`; Rig rotation is `[x, y, z, w]`. Frames become seconds (`frame / fps`).
+Coordinates stay in Blender's native right-handed, `+Z` up, `+Y` forward, CCW frame declared on the root [`rig.spatial.frame`](../schemas/spatial/frame.md), so Blender round-trips are lossless and human-readable — vertices, bones, `inverseBind` matrices, and action tracks need no basis conjugation. Scene unit scale becomes `rig.spatial.frame.unit` (`"m"` by default). Blender quaternions are `w, x, y, z`; Rig rotation is `[x, y, z, w]`. Frames become seconds (`frame / fps`).
 
-Bone locals need care: a Blender bone's local frame has +Y along the bone, so a child bone's rest offset is `(0, bone length, 0)` in its parent's frame, under a parent rotation that carries that frame. Convert each bone local by the same conjugation (`C * L * C-inverse`) as any other object - do not convert bone offsets as if they were armature-space points. The composed hierarchy, and `inverseBind` converted the same way, then agree with the converted mesh.
+Because Blender cameras and directional/spot lights aim along local `−Z` at identity while Blender's world forward is `+Y`, multiply their local rotation on the right by `R_x(-90°)` on export so Rig's local `+forward` matches Blender's aim axis. A host with another native frame (such as OpenGL `+Y` up, `−Z` forward) converts once at import using [`rig.spatial.frame`](../schemas/spatial/frame.md).
 
 [`rig.anim.skin`](../schemas/anim/skin.md) is four influences per vertex. A vertex weighted to more bones keeps the four heaviest weights and renormalizes - same rule as [usd.md](usd.md) and [spine.md](spine.md).
 
@@ -52,7 +52,15 @@ A scene, a collection with a cube and a camera, and a sun:
       "id": "scene",
       "components": {
         "rig.meta.named": { "name": "Scene", "stableId": "Scene" },
-        "rig.spatial.vertex": {}
+        "rig.spatial.vertex": {},
+        "rig.spatial.frame": {
+          "space": "3d",
+          "unit": "m",
+          "handedness": "right",
+          "up": "+z",
+          "forward": "+y",
+          "frontFace": "ccw"
+        }
       }
     },
     {
@@ -60,7 +68,7 @@ A scene, a collection with a cube and a camera, and a sun:
       "components": {
         "rig.meta.named": { "name": "Cube", "stableId": "Scene/Rig/Cube" },
         "rig.spatial.relationship": { "parent": "scene" },
-        "rig.spatial.transform": { "position": [0, 1, 0] },
+        "rig.spatial.transform": { "position": [0, 0, 1] },
         "rig.geometry.mesh": {
           "positions": [
             -1, -1, -1, 1, -1, -1, 1, 1, -1, -1, 1, -1,
@@ -87,7 +95,7 @@ A scene, a collection with a cube and a camera, and a sun:
       "components": {
         "rig.meta.named": { "name": "Camera", "stableId": "Scene/Rig/Camera" },
         "rig.spatial.relationship": { "parent": "scene" },
-        "rig.spatial.transform": { "position": [0, 2, 6] },
+        "rig.spatial.transform": { "position": [0, -6, 2] },
         "rig.spatial.camera": { "fovYDegrees": 40, "nearClip": 0.1, "farClip": 100 }
       }
     },

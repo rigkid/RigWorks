@@ -8,7 +8,7 @@ The document is the **composed** stage: spatial / geometry / render / animation 
 
 | OpenUSD idea | Rig |
 |--------------|-----|
-| Stage / `defaultPrim` | Unparented [`rig.spatial.vertex`](../schemas/spatial/vertex.md) |
+| Stage / `defaultPrim` | Unparented [`rig.spatial.vertex`](../schemas/spatial/vertex.md) + [`rig.spatial.frame`](../schemas/spatial/frame.md) (`upAxis`, `metersPerUnit`, right-handed, CCW) |
 | `Xform` | [`rig.spatial.transform`](../schemas/spatial/transform.md) + [`rig.spatial.relationship`](../schemas/spatial/relationship.md) `parent` |
 | `Scope` | [`rig.spatial.group`](../schemas/spatial/group.md) |
 | Prim name / path | [`rig.meta.named`](../schemas/meta/named.md) (`name`, `stableId`) |
@@ -33,7 +33,7 @@ The document is the **composed** stage: spatial / geometry / render / animation 
 | Composed invisible | [`rig.render.visibility`](../schemas/render/visibility.md) on **that** entity (Rig hide does not inherit) |
 | Source stage | One `asset_ref` (`kind` `model`) a writer merges `over` opinions onto |
 
-Axis, unit, time, and quaternion conversion sit at the edge. 3D is right-handed, +Y up ([document Axes](../schemas/document.md#axes)). `upAxis = Z` converts to that. `metersPerUnit` becomes `document.defaultUnit` (`1` is `"m"`, `0.01` is `"cm"`, `0.001` is `"mm"`). USD's fallback is centimetres. `xformOp` stacks bake into one transform (`position` / `rotation` / `scale` / `shear`). Extent caches stay out.
+Axis, unit, time, and quaternion conventions are declared directly on the stage root's [`rig.spatial.frame`](../schemas/spatial/frame.md) (`upAxis` `Y` or `Z` maps to `up: "+y"` / `"+z"`, right-handed, `frontFace: "ccw"`). `metersPerUnit` becomes `rig.spatial.frame.unit` (`1` is `"m"`, `0.01` is `"cm"`, `0.001` is `"mm"`). USD's fallback is centimetres. `xformOp` stacks bake into one transform (`position` / `rotation` / `scale` / `shear`). Extent caches stay out.
 
 `GfQuat` is real, i, j, k (`w, x, y, z`). Rig rotation is `[x, y, z, w]`. Animation `timeCodes / timeCodesPerSecond` is seconds (`timeCodesPerSecond` fallback 24).
 

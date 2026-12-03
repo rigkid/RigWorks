@@ -1,24 +1,39 @@
 {
-  "rig": "0.9.0",
+  "rig": "2.0.0",
   "document": {
-    "title": "LED panel - colour and pulse",
-    "defaultUnit": "px"
+    "title": "LED panel - colour and pulse"
   },
   "entities": [
     {
       "id": "fill",
       "components": {
-        "rig.meta.named": { "name": "fill", "stableId": "fill" },
+        "rig.meta.named": {
+          "name": "fill",
+          "stableId": "fill"
+        },
         "rig.paint.solid": {
-          "rgba": [1, 0.35, 0.1, 1],
-          "cmyk": [0, 0, 0, 0]
+          "rgba": [
+            1,
+            0.35,
+            0.1,
+            1
+          ],
+          "cmyk": [
+            0,
+            0,
+            0,
+            0
+          ]
         }
       }
     },
     {
       "id": "pulse",
       "components": {
-        "rig.meta.named": { "name": "pulse", "stableId": "pulse" },
+        "rig.meta.named": {
+          "name": "pulse",
+          "stableId": "pulse"
+        },
         "rig.mod.lfo": {
           "waveform": "sine",
           "frequency": 0.5,
@@ -31,7 +46,10 @@
     {
       "id": "install-panel",
       "components": {
-        "rig.meta.named": { "name": "Install", "stableId": "install-panel" },
+        "rig.meta.named": {
+          "name": "Install",
+          "stableId": "install-panel"
+        },
         "rig.ui.panel": {
           "role": "led.install",
           "order": 0,
@@ -44,7 +62,10 @@
     {
       "id": "ctrl-colour",
       "components": {
-        "rig.meta.named": { "name": "Colour", "stableId": "ctrl-colour" },
+        "rig.meta.named": {
+          "name": "Colour",
+          "stableId": "ctrl-colour"
+        },
         "rig.ui.control": {
           "panel": "install-panel",
           "order": 0,
@@ -60,7 +81,10 @@
     {
       "id": "ctrl-rate",
       "components": {
-        "rig.meta.named": { "name": "Pulse rate", "stableId": "ctrl-rate" },
+        "rig.meta.named": {
+          "name": "Pulse rate",
+          "stableId": "ctrl-rate"
+        },
         "rig.ui.control": {
           "panel": "install-panel",
           "order": 1,
@@ -79,7 +103,10 @@
     {
       "id": "act-reset",
       "components": {
-        "rig.meta.named": { "name": "Reset phase", "stableId": "act-reset" },
+        "rig.meta.named": {
+          "name": "Reset phase",
+          "stableId": "act-reset"
+        },
         "rig.ui.action": {
           "panel": "install-panel",
           "order": 2,

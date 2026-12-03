@@ -6,7 +6,7 @@ fields:
   - name: "width"
     ref: "float"
     required: true
-    meaning: "Box width in the parent page unit (or document.defaultUnit)"
+    meaning: "Box width in the parent page unit (or root rig.spatial.frame unit)"
   - name: "height"
     ref: "float"
     required: true
@@ -43,7 +43,7 @@ A frame's background and border compose on the frame entity, with the box (`widt
 
 | Field | Type | Meaning |
 |-------|------|---------|
-| `width` | float | Box width in the parent page `unit` (or `document.defaultUnit`) |
+| `width` | float | Box width in the parent page `unit` (or root [`rig.spatial.frame`](../spatial/frame.md) `unit`) |
 | `height` | float | Box height |
 | `insets` | number \| number[1..6] | Optional. Face insets **inward** from the box (same channels as page `margins`). Absent = no insets |
 | `columnCount` | int | Optional. Text columns; absent = 1 |
@@ -53,6 +53,6 @@ A frame's background and border compose on the frame entity, with the box (`widt
 
 Equal columns from `columnCount` + `columnGutter`. Per-column widths stay out.
 
-Which point of the box is local (0,0) is [`rig.spatial.anchor`](../spatial/anchor.md). Absent anchor means top-left of the box.
+Which point of the box is local (0,0) is [`rig.spatial.anchor`](../spatial/anchor.md). Absent anchor means the minimum `(x, y)` corner in the root [`rig.spatial.frame`](../spatial/frame.md) (`top-left` in Y-down, `bottom-left` in Y-up).
 
 Name the frame by composing [`rig.meta.named`](../meta/named.md). Overflow text is fulfillment state - do not store it here.

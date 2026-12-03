@@ -22,7 +22,7 @@ fields:
     absent: "true"
   - name: "preferredWidth"
     ref: "float"
-    meaning: "Optional. Advisory width hint in the document's defaultUnit; hosts may ignore"
+    meaning: "Optional. Advisory width hint in the root rig.spatial.frame unit (or host UI pixels when no spatial frame exists); hosts may ignore"
   - name: "preferredHeight"
     ref: "float"
     meaning: "Optional. Advisory height hint; hosts may ignore"
@@ -37,7 +37,7 @@ Portable **tool surface** - a window/panel of controls that any UI pack can redr
 | `surface` | enum | Optional. `tool` or `hud`; absent = `tool` |
 | `order` | int | Optional. Sort key among sibling panels; absent = 0 |
 | `visible` | bool | Optional. Whether the panel is shown; absent = true |
-| `preferredWidth` | float | Optional. Advisory width hint in the document's `defaultUnit`; hosts may ignore |
+| `preferredWidth` | float | Optional. Advisory width hint in the root [`rig.spatial.frame`](../spatial/frame.md) `unit` (or host UI pixels when no spatial frame exists); hosts may ignore |
 | `preferredHeight` | float | Optional. Advisory height hint; hosts may ignore |
 
 Controls, actions, and [`rig.ui.group`](group.md) reference this entity via their `panel` field. `surface` `hud` is the same controls drawn as a play overlay. Layout chrome (docks, tabs, ESP page shells, toolkit window flags) is fulfillment - not this schema.

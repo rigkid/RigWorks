@@ -39,7 +39,7 @@ Tagging is enforced: a schema file without frontmatter fails `check:parity`; a `
 - Ids are `rig.<domain>.<name>` (snake_case multi-word segments). Enum literals are kebab-case (`top-left`, `color-dodge`) - they are user-facing choice labels, not field names.
 - Display names live on [`rig.meta.named`](meta/named.md) - compose it; do not re-declare `name` on every schema.
 - File identity lives on [`rig.media.asset_ref`](media/asset-ref.md) - other schemas reference it by `entity` id when they need a path. Sidecars that travel with the document live in the package `data/` folder - [interchange](../docs/interchange.md#package).
-- `rgba` / `rgb` / `clearRgba` are floats 0-1. Colour space is the envelope's `document.colorSpace` key (default: srgb) - see [document.md](document.md).
+- `rgba` / `rgb` / `clearRgba` are floats 0-1. Colour space is the envelope's `document.colorSpace` key (absent = untagged; hosts that must convert untagged RGB treat it as `srgb`) - see [document.md](document.md).
 - Domain meaning lives in field names - not extra property datatype ids. See [properties.md](../docs/properties.md).
 
 ### Measurements
@@ -49,7 +49,7 @@ One home per quantity class. Convert once at the host edge (cm / in / display un
 | Kind | Store |
 |------|--------|
 | Ratio | 0-1. Colour, gain, opacity, UV, phase, metallic, gate, occupancy - and a length authored as a fraction of a **named** extent (page, parent, em). |
-| Scene length | `document.defaultUnit`. A page may override with [`rig.layout.page`](layout/page.md) `unit`. Transform `position`, geometry, stroke width, page size. |
+| Scene length | Root [`rig.spatial.frame`](spatial/frame.md) `unit` (required on every spatial root; no silent default). A page may override with [`rig.layout.page`](layout/page.md) `unit`. Transform `position`, geometry, stroke width, page size. |
 | Catalog fact | SI in the field name: [`rig.art.dimensions`](art/dimensions.md) millimetres, [`rig.plant.habit`](plant/habit.md) metres, [`rig.place.geo`](place/geo.md) `altitudeMetres`. |
 | Protocol / clock | Native scale. MIDI 0-127, wall-clock `startMinutes` 0-1439, WGS84 degrees. |
 | Commerce percent | 0-100 on [`rig.commerce.discount`](commerce/discount.md) (`10` is 10%). |
@@ -88,6 +88,7 @@ A scene is a root (unparented) [`rig.spatial.vertex`](spatial/vertex.md). [`rig.
 | Id | Doc |
 |----|-----|
 | `rig.spatial.transform` | [spatial/transform.md](spatial/transform.md) |
+| `rig.spatial.frame` | [spatial/frame.md](spatial/frame.md) |
 | `rig.spatial.anchor` | [spatial/anchor.md](spatial/anchor.md) |
 | `rig.spatial.relationship` | [spatial/relationship.md](spatial/relationship.md) |
 | `rig.spatial.vertex` | [spatial/vertex.md](spatial/vertex.md) |

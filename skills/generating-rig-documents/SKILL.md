@@ -54,7 +54,7 @@ JSON on disk is `.rig`, or `.rigz` (ZIP: one `.rig` at the archive root plus `da
 | Root | Meaning |
 |------|---------|
 | `rig` | Contract SemVer |
-| `document` | Optional metadata (`title`, `defaultUnit`, ...) |
+| `document` | Optional metadata (`title`, `colorSpace`, ...) |
 | `entities` | `{ id, components }[]` |
 
 - `id` is unique in the file. `components` keys are full schema ids.
@@ -62,7 +62,7 @@ JSON on disk is `.rig`, or `.rigz` (ZIP: one `.rig` at the archive root plus `da
 - `vec*` / `quat` are number arrays. **Quat order is x, y, z, w**, and rotation quaternions are unit length.
 - Enums are kebab-case schema literals (`top-left`, `color-dodge`).
 - Fields are lowerCamelCase and spelled out ([Field naming](../../schemas/README.md#field-naming)): `radiusX`, not `rx`.
-- Measurements: ratios 0-1; scene lengths in `document.defaultUnit`; catalog facts are SI in the field name. [Measurements](../../schemas/README.md#measurements).
+- Measurements: ratios 0-1; scene units and axes live on `rig.spatial.frame`; catalog facts name SI units ([Measurements](../../schemas/README.md#measurements)).
 - Omit optional fields you did not measure. An absent `gate` means 1. An invented `gate` looks like data.
 - Source of truth per schema: frontmatter in [`schemas/`](../../schemas/). Grammar is generated into [`schemas/json/`](../../schemas/json/) - never hand-edit generated JSON.
 - `x.<vendor>.<name>` is a host extension the validator carries and reports. Do not emit it. If no `rig.*` id fits, say so. [Extension components](../../schemas/document.md#extension-components).

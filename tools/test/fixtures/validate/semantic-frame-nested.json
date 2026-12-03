@@ -1,0 +1,33 @@
+{
+  "rig": "2.0.0",
+  "entities": [
+    {
+      "id": "world",
+      "components": {
+        "rig.spatial.vertex": {},
+        "rig.spatial.frame": {
+          "space": "3d",
+          "unit": "m",
+          "handedness": "right",
+          "up": "+y",
+          "forward": "-z",
+          "frontFace": "ccw"
+        }
+      }
+    },
+    {
+      "id": "child",
+      "components": {
+        "rig.spatial.relationship": { "parent": "world" },
+        "rig.spatial.frame": {
+          "space": "3d",
+          "unit": "cm",
+          "handedness": "left",
+          "up": "+z",
+          "forward": "+x",
+          "frontFace": "cw"
+        }
+      }
+    }
+  ]
+}

@@ -1,14 +1,16 @@
 {
-  "rig": "1.10.0",
+  "rig": "2.0.0",
   "document": {
-    "title": "Vision and LLM lane requests",
-    "defaultUnit": "px"
+    "title": "Vision and LLM lane requests"
   },
   "entities": [
     {
       "id": "cam-frame",
       "components": {
-        "rig.meta.named": { "name": "cam-frame", "stableId": "cam-frame" },
+        "rig.meta.named": {
+          "name": "cam-frame",
+          "stableId": "cam-frame"
+        },
         "rig.media.asset_ref": {
           "kind": "image",
           "path": "frames/sample.jpg"
@@ -18,7 +20,10 @@
     {
       "id": "yolo-hef",
       "components": {
-        "rig.meta.named": { "name": "yolo-hef", "stableId": "yolo-hef" },
+        "rig.meta.named": {
+          "name": "yolo-hef",
+          "stableId": "yolo-hef"
+        },
         "rig.media.asset_ref": {
           "kind": "model",
           "path": "models/yolov8n_hailo10h.hef"
@@ -37,7 +42,10 @@
     {
       "id": "vision-device",
       "components": {
-        "rig.meta.named": { "name": "vision-device", "stableId": "vision-device" },
+        "rig.meta.named": {
+          "name": "vision-device",
+          "stableId": "vision-device"
+        },
         "rig.vision.device": {
           "backendPreference": "hailo"
         }
@@ -46,7 +54,10 @@
     {
       "id": "detect-people",
       "components": {
-        "rig.meta.named": { "name": "detect-people", "stableId": "detect-people" },
+        "rig.meta.named": {
+          "name": "detect-people",
+          "stableId": "detect-people"
+        },
         "rig.vision.detect": {
           "source": "cam-frame",
           "model": "yolo-hef",
@@ -58,7 +69,10 @@
     {
       "id": "segment-stuff",
       "components": {
-        "rig.meta.named": { "name": "segment-stuff", "stableId": "segment-stuff" },
+        "rig.meta.named": {
+          "name": "segment-stuff",
+          "stableId": "segment-stuff"
+        },
         "rig.vision.segment": {
           "source": "cam-frame",
           "model": "yolo-hef",
@@ -70,7 +84,10 @@
     {
       "id": "pose-body",
       "components": {
-        "rig.meta.named": { "name": "pose-body", "stableId": "pose-body" },
+        "rig.meta.named": {
+          "name": "pose-body",
+          "stableId": "pose-body"
+        },
         "rig.vision.pose": {
           "source": "cam-frame",
           "model": "yolo-hef",
@@ -82,7 +99,10 @@
     {
       "id": "qwen-local",
       "components": {
-        "rig.meta.named": { "name": "qwen-local", "stableId": "qwen-local" },
+        "rig.meta.named": {
+          "name": "qwen-local",
+          "stableId": "qwen-local"
+        },
         "rig.media.asset_ref": {
           "kind": "model",
           "path": "models/qwen2.5-1.5b"
@@ -99,7 +119,10 @@
     {
       "id": "chat",
       "components": {
-        "rig.meta.named": { "name": "chat", "stableId": "chat" },
+        "rig.meta.named": {
+          "name": "chat",
+          "stableId": "chat"
+        },
         "rig.llm.session": {
           "model": "qwen-local",
           "backendPreference": "hailo",

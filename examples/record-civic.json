@@ -1,16 +1,18 @@
 {
-  "rig": "0.37.0",
+  "rig": "2.0.0",
   "document": {
     "title": "Record civic (case / statute / incident)",
     "createdAt": "2026-10-20",
-    "timeZone": "America/New_York",
-    "defaultUnit": "m"
+    "timeZone": "America/New_York"
   },
   "entities": [
     {
       "id": "resident",
       "components": {
-        "rig.meta.named": { "name": "Lee Navarro", "stableId": "lee-navarro" },
+        "rig.meta.named": {
+          "name": "Lee Navarro",
+          "stableId": "lee-navarro"
+        },
         "rig.person.name": {
           "givenName": "Lee",
           "familyName": "Navarro"
@@ -20,7 +22,10 @@
     {
       "id": "agency",
       "components": {
-        "rig.meta.named": { "name": "County clerk", "stableId": "county-clerk" },
+        "rig.meta.named": {
+          "name": "County clerk",
+          "stableId": "county-clerk"
+        },
         "rig.organisation.identity": {
           "registrationNumber": "US-COUNTY-CLERK"
         }
@@ -29,7 +34,10 @@
     {
       "id": "benefits-case",
       "components": {
-        "rig.meta.named": { "name": "Heating grant", "stableId": "case-heat-19" },
+        "rig.meta.named": {
+          "name": "Heating grant",
+          "stableId": "case-heat-19"
+        },
         "rig.record.case": {
           "subject": "resident",
           "kind": "benefits",
@@ -54,7 +62,10 @@
     {
       "id": "statute",
       "components": {
-        "rig.meta.named": { "name": "Emergency powers", "stableId": "statute-50" },
+        "rig.meta.named": {
+          "name": "Emergency powers",
+          "stableId": "statute-50"
+        },
         "rig.law.statute": {
           "citation": "50 U.S.C. § 1601",
           "status": "in-force",
@@ -65,7 +76,10 @@
     {
       "id": "river-bend",
       "components": {
-        "rig.meta.named": { "name": "River bend", "stableId": "river-bend" },
+        "rig.meta.named": {
+          "name": "River bend",
+          "stableId": "river-bend"
+        },
         "rig.place.geo": {
           "latitudeDegrees": 40.7128,
           "longitudeDegrees": -74.006,
@@ -81,7 +95,10 @@
     {
       "id": "flood",
       "components": {
-        "rig.meta.named": { "name": "River flood", "stableId": "inc-flood-1" },
+        "rig.meta.named": {
+          "name": "River flood",
+          "stableId": "inc-flood-1"
+        },
         "rig.record.incident": {
           "kind": "flood",
           "status": "active",
@@ -100,7 +117,10 @@
     {
       "id": "boat",
       "components": {
-        "rig.meta.named": { "name": "Responder boat", "stableId": "boat-1" },
+        "rig.meta.named": {
+          "name": "Responder boat",
+          "stableId": "boat-1"
+        },
         "rig.sensor.gnss": {
           "rateHz": 1,
           "horizontalMetres": 3

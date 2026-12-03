@@ -312,6 +312,13 @@ One entity (the face):
       "xHeight": 500,
       "version": "0.1",
       "features": "features-fea"
+    },
+    "rig.spatial.frame": {
+      "space": "2d",
+      "unit": "upm",
+      "right": "+x",
+      "up": "+y",
+      "frontFace": "ccw"
     }
   }
 }

@@ -1,18 +1,50 @@
 {
-  "rig": "0.15.0",
+  "rig": "2.0.0",
   "document": {
     "title": "OpenBIM BCF topic - clash on door",
-    "defaultUnit": "mm",
     "ifcSchema": "ifc4"
   },
   "entities": [
     {
+      "id": "world",
+      "components": {
+        "rig.meta.named": {
+          "name": "World"
+        },
+        "rig.spatial.vertex": {},
+        "rig.spatial.frame": {
+          "space": "3d",
+          "unit": "mm",
+          "handedness": "right",
+          "up": "+z",
+          "forward": "+y",
+          "frontFace": "ccw"
+        }
+      }
+    },
+    {
       "id": "door-1",
       "components": {
-        "rig.meta.named": { "name": "D-01", "stableId": "door-guid" },
-        "rig.bim.classify": { "ifcClass": "IfcDoor" },
-        "rig.spatial.transform": { "position": [2000, 0, 0] },
-        "rig.cad.cuboid": { "sizeX": 900, "sizeY": 50, "sizeZ": 2100, "center": false }
+        "rig.meta.named": {
+          "name": "D-01",
+          "stableId": "door-guid"
+        },
+        "rig.bim.classify": {
+          "ifcClass": "IfcDoor"
+        },
+        "rig.spatial.transform": {
+          "position": [
+            2000,
+            0,
+            0
+          ]
+        },
+        "rig.cad.cuboid": {
+          "sizeX": 900,
+          "sizeY": 50,
+          "sizeZ": 2100,
+          "center": false
+        }
       }
     },
     {
@@ -27,7 +59,10 @@
           "topicStatus": "Open",
           "priority": "Normal",
           "assignedTo": "architect@example.com",
-          "labels": ["coordination", "doors"],
+          "labels": [
+            "coordination",
+            "doors"
+          ],
           "stage": "Design",
           "description": "Door leaf intersects adjacent wall finish at Level 01.",
           "createdBy": "bim@example.com",
@@ -41,18 +76,37 @@
       "components": {
         "rig.bim.viewpoint": {
           "topic": "topic-clash",
-          "selected": ["door-1"],
+          "selected": [
+            "door-1"
+          ],
           "hidden": [],
           "clipPlanes": [
             {
-              "origin": [2000, 0, 1000],
-              "normal": [0, 1, 0]
+              "origin": [
+                2000,
+                0,
+                1000
+              ],
+              "normal": [
+                0,
+                1,
+                0
+              ]
             }
           ]
         },
         "rig.spatial.transform": {
-          "position": [2500, -4000, 1500],
-          "rotation": [0, 0, 0, 1]
+          "position": [
+            2500,
+            -4000,
+            1500
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
         },
         "rig.spatial.camera": {
           "projection": "perspective",

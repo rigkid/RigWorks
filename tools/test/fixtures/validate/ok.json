@@ -1,10 +1,17 @@
 {
-  "rig": "0.4.0",
+  "rig": "2.0.0",
   "entities": [
     {
       "id": "dot",
       "components": {
         "rig.meta.named": { "name": "dot", "stableId": "dot" },
+        "rig.spatial.frame": {
+          "space": "2d",
+          "unit": "px",
+          "right": "+x",
+          "up": "-y",
+          "frontFace": "cw"
+        },
         "rig.spatial.transform": {
           "position": [0, 0, 0],
           "rotation": [0, 0, 0, 1],

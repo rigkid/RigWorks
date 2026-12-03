@@ -141,14 +141,21 @@ def _entity(document, entity_id):
 
 
 def _check(document):
+    scene = _entity(document, "scene")
+    assert scene["components"]["rig.spatial.frame"] == {
+        "space": "3d", "unit": "m",
+        "handedness": "right", "up": "+z", "forward": "+y", "frontFace": "ccw",
+    }
+
     cube = _entity(document, "cube")
-    assert cube["components"]["rig.spatial.transform"]["position"] == [0, 1, 0], \
+    assert cube["components"]["rig.spatial.transform"]["position"] == [0, 0, 1], \
         cube["components"]
     assert cube["components"]["rig.render.material"]["albedoRgb"] == [0.8, 0.2, 0.1]
     assert cube["components"]["rig.geometry.mesh"]["loopSizes"] == [4] * 6
 
     camera = _entity(document, "camera")
-    assert camera["components"]["rig.spatial.transform"]["position"] == [0, 2, 6]
+    assert camera["components"]["rig.spatial.transform"]["position"] == [0, -6, 2]
+    assert "rotation" not in camera["components"]["rig.spatial.transform"]
     assert camera["components"]["rig.spatial.camera"]["projection"] == "perspective"
 
     assert _entity(document, "sun")["components"]["rig.render.light"]["type"] \
@@ -158,16 +165,12 @@ def _check(document):
     assert "rig.render.light" not in \
         _entity(document, "area")["components"], "area light must not fake a light"
 
-    # Blender bones carry a Y-along-bone rotation: Root is rotated, and
-    # Tip's offset along its parent's Y converts to Rig (0, 0, -1). The
-    # composed world pose is still one metre up - see docs/blender.md.
+    # Blender bones stay in native Blender space: Tip's local offset
+    # along its parent bone's +Y is (0, 1, 0) untouched.
     root_entity = _entity(document, "root")
-    root_rotation = root_entity["components"]["rig.spatial.transform"]["rotation"]
-    assert all(abs(a - b) < 1e-5 for a, b in
-               zip(root_rotation, (0.707107, 0, 0, 0.707107))), root_rotation
     tip = _entity(document, "tip")
     assert tip["components"]["rig.spatial.relationship"]["parent"] == "root"
-    assert tip["components"]["rig.spatial.transform"]["position"] == [0, 0, -1]
+    assert tip["components"]["rig.spatial.transform"]["position"] == [0, 1, 0]
     assert root_entity["components"]["rig.anim.skeleton"] == \
         {"root": "root", "bones": ["root", "tip"]}
 

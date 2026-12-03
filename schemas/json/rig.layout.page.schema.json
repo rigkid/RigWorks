@@ -15,7 +15,16 @@
       "$ref": "./_defs.schema.json#/$defs/float"
     },
     "unit": {
-      "$ref": "./_defs.schema.json#/$defs/string"
+      "type": "string",
+      "enum": [
+        "m",
+        "cm",
+        "mm",
+        "in",
+        "pt",
+        "ft",
+        "px"
+      ]
     },
     "margins": {
       "$ref": "./_defs.schema.json#/$defs/faceInsets"

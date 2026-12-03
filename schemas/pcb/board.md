@@ -16,7 +16,7 @@ fields:
 
 Printed circuit board root. Format when present.
 
-Board layers ([`rig.pcb.layer`](layer.md)), nets, parts, tracks, vias, zones, and board graphics are children ([`rig.spatial.relationship`](../spatial/relationship.md) `parent`). The board outline is graphics on the layer whose role is `outline`. Lengths are scene lengths in `document.defaultUnit` (normally `mm`).
+Board layers ([`rig.pcb.layer`](layer.md)), nets, parts, tracks, vias, zones, and board graphics are children ([`rig.spatial.relationship`](../spatial/relationship.md) `parent`). The board outline is graphics on the layer whose role is `outline`. Lengths are scene lengths in the root [`rig.spatial.frame`](../spatial/frame.md) `unit` (normally `mm`).
 
 | Field | Type | Meaning |
 |-------|------|---------|

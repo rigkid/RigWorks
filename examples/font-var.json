@@ -1,5 +1,5 @@
 {
-  "rig": "0.24.0",
+  "rig": "2.0.0",
   "document": {
     "title": "Variable face as Rig"
   },
@@ -7,16 +7,27 @@
     {
       "id": "master-bold",
       "components": {
-        "rig.meta.named": { "name": "Bold master", "stableId": "master-bold" },
+        "rig.meta.named": {
+          "name": "Bold master",
+          "stableId": "master-bold"
+        },
         "rig.font.master": {
-          "location": [{ "tag": "wght", "value": 700 }]
+          "location": [
+            {
+              "tag": "wght",
+              "value": 700
+            }
+          ]
         }
       }
     },
     {
       "id": "face",
       "components": {
-        "rig.meta.named": { "name": "LiveFace Variable", "stableId": "LiveFace-Variable" },
+        "rig.meta.named": {
+          "name": "LiveFace Variable",
+          "stableId": "LiveFace-Variable"
+        },
         "rig.font.face": {
           "family": "LiveFace",
           "style": "Variable",
@@ -26,13 +37,23 @@
           "capHeight": 700,
           "xHeight": 500,
           "version": "0.1"
+        },
+        "rig.spatial.frame": {
+          "space": "2d",
+          "unit": "upm",
+          "right": "+x",
+          "up": "+y",
+          "frontFace": "ccw"
         }
       }
     },
     {
       "id": "axis-wght",
       "components": {
-        "rig.spatial.relationship": { "parent": "face", "order": 0 },
+        "rig.spatial.relationship": {
+          "parent": "face",
+          "order": 0
+        },
         "rig.font.axis": {
           "tag": "wght",
           "name": "Weight",
@@ -42,9 +63,18 @@
         },
         "rig.font.avar": {
           "segments": [
-            { "fromCoord": -1, "toCoord": -1 },
-            { "fromCoord": 0, "toCoord": 0 },
-            { "fromCoord": 1, "toCoord": 1 }
+            {
+              "fromCoord": -1,
+              "toCoord": -1
+            },
+            {
+              "fromCoord": 0,
+              "toCoord": 0
+            },
+            {
+              "fromCoord": 1,
+              "toCoord": 1
+            }
           ]
         }
       }
@@ -52,24 +82,67 @@
     {
       "id": "layer-foreground",
       "components": {
-        "rig.meta.named": { "name": "public.default", "stableId": "public.default" },
-        "rig.spatial.relationship": { "parent": "face" },
-        "rig.font.layer": { "role": "foreground" }
+        "rig.meta.named": {
+          "name": "public.default",
+          "stableId": "public.default"
+        },
+        "rig.spatial.relationship": {
+          "parent": "face"
+        },
+        "rig.font.layer": {
+          "role": "foreground"
+        }
       }
     },
     {
       "id": "glyph-I",
       "components": {
-        "rig.meta.named": { "name": "I", "stableId": "I" },
-        "rig.spatial.relationship": { "parent": "layer-foreground" },
-        "rig.font.glyph": { "unicodes": [73], "width": 600 },
+        "rig.meta.named": {
+          "name": "I",
+          "stableId": "I"
+        },
+        "rig.spatial.relationship": {
+          "parent": "layer-foreground"
+        },
+        "rig.font.glyph": {
+          "unicodes": [
+            73
+          ],
+          "width": 600
+        },
         "rig.geometry.path": {
           "commands": [
-            { "type": "move-to", "point": [260, 0] },
-            { "type": "line-to", "point": [340, 0] },
-            { "type": "line-to", "point": [340, 700] },
-            { "type": "line-to", "point": [260, 700] },
-            { "type": "close" }
+            {
+              "type": "move-to",
+              "point": [
+                260,
+                0
+              ]
+            },
+            {
+              "type": "line-to",
+              "point": [
+                340,
+                0
+              ]
+            },
+            {
+              "type": "line-to",
+              "point": [
+                340,
+                700
+              ]
+            },
+            {
+              "type": "line-to",
+              "point": [
+                260,
+                700
+              ]
+            },
+            {
+              "type": "close"
+            }
           ]
         },
         "rig.font.cell": {
@@ -80,10 +153,58 @@
               "sign": 1,
               "adv": 0,
               "segs": [
-                { "type": "line", "points": [[-20, 0], [20, 0]] },
-                { "type": "line", "points": [[20, 0], [20, 0]] },
-                { "type": "line", "points": [[20, 0], [-20, 0]] },
-                { "type": "line", "points": [[-20, 0], [-20, 0]] }
+                {
+                  "type": "line",
+                  "points": [
+                    [
+                      -20,
+                      0
+                    ],
+                    [
+                      20,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "type": "line",
+                  "points": [
+                    [
+                      20,
+                      0
+                    ],
+                    [
+                      20,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "type": "line",
+                  "points": [
+                    [
+                      20,
+                      0
+                    ],
+                    [
+                      -20,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "type": "line",
+                  "points": [
+                    [
+                      -20,
+                      0
+                    ],
+                    [
+                      -20,
+                      0
+                    ]
+                  ]
+                }
               ]
             }
           ]

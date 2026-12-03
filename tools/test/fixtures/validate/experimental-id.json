@@ -1,9 +1,16 @@
 {
-  "rig": "0.41.0",
+  "rig": "2.0.0",
   "entities": [
     {
       "id": "keepout-zone",
       "components": {
+        "rig.spatial.frame": {
+          "space": "2d",
+          "unit": "mm",
+          "right": "+x",
+          "up": "-y",
+          "frontFace": "cw"
+        },
         "rig.pcb.keepout": { "tracks": true }
       }
     }

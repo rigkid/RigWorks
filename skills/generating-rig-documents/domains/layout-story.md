@@ -6,7 +6,7 @@ Load for: pages, masters, text frames, stories, styles, tables. Parent slice: [`
 
 | Want | Compose |
 |---|---|
-| A page | `rig.layout.page` (may override document unit with `unit`) + `rig.spatial.transform` |
+| A page | `rig.layout.page` + required `rig.spatial.anchor` (e.g. `top-left` or `bottom-left`) + `rig.spatial.transform` |
 | A master / applied master / facing / section / chrome | `rig.layout.master`, `rig.layout.applied_master`, `rig.layout.facing`, `rig.layout.section`, `rig.layout.chrome` |
 | A document layer | `rig.layout.layer` + `rig.layout.layer_ref` on page items |
 | A text frame | `rig.layout.frame` (`width`/`height` on the frame) + transform; thread frames with `rig.layout.frame_chain` |
@@ -25,7 +25,7 @@ Load for: pages, masters, text frames, stories, styles, tables. Parent slice: [`
 - `rig.geometry.rectangle` is a drawable, not a frame. Do not give a frame rectangle geometry to carry its bounds.
 - Do not parent `rig.story.flow` to the page; frames thread with `frame_chain`.
 - Stories carry style identity only: no font, size, colour, bold/italic/underline/strike, super/sub on story or run fields. Unstyled local emphasis becomes a named character style. Text colour is paint ([scene.md](scene.md)).
-- Origin is `rig.spatial.anchor`, never a page field.
+- Origin is required `rig.spatial.anchor` on every `rig.layout.page`, never a page field or silent default.
 
 ## Ids in this slice
 

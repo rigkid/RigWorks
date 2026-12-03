@@ -1,14 +1,32 @@
 {
-  "rig": "0.40.0",
+  "rig": "2.0.0",
   "document": {
-    "title": "Text path",
-    "defaultUnit": "px"
+    "title": "Text path"
   },
   "entities": [
     {
+      "id": "world",
+      "components": {
+        "rig.meta.named": {
+          "name": "World"
+        },
+        "rig.spatial.vertex": {},
+        "rig.spatial.frame": {
+          "space": "2d",
+          "unit": "px",
+          "right": "+x",
+          "up": "-y",
+          "frontFace": "cw"
+        }
+      }
+    },
+    {
       "id": "face",
       "components": {
-        "rig.meta.named": { "name": "Roboto", "stableId": "face" },
+        "rig.meta.named": {
+          "name": "Roboto",
+          "stableId": "face"
+        },
         "rig.media.asset_ref": {
           "kind": "font",
           "path": "fonts/Roboto-Regular.ttf"
@@ -22,14 +40,26 @@
     {
       "id": "baseline",
       "components": {
-        "rig.meta.named": { "name": "baseline", "stableId": "baseline" },
+        "rig.meta.named": {
+          "name": "baseline",
+          "stableId": "baseline"
+        },
         "rig.geometry.path": {
           "fillRule": "nonzero",
           "commands": [
-            { "type": "move-to", "point": [20, 80] },
+            {
+              "type": "move-to",
+              "point": [
+                20,
+                80
+              ]
+            },
             {
               "type": "arc-to",
-              "point": [180, 80],
+              "point": [
+                180,
+                80
+              ],
               "radiusX": 80,
               "radiusY": 40,
               "xAxisRotationDegrees": 0,
@@ -43,14 +73,43 @@
     {
       "id": "clip-shape",
       "components": {
-        "rig.meta.named": { "name": "clip", "stableId": "clip-shape" },
+        "rig.meta.named": {
+          "name": "clip",
+          "stableId": "clip-shape"
+        },
         "rig.geometry.path": {
           "commands": [
-            { "type": "move-to", "point": [0, 0] },
-            { "type": "line-to", "point": [200, 0] },
-            { "type": "line-to", "point": [200, 120] },
-            { "type": "line-to", "point": [0, 120] },
-            { "type": "close" }
+            {
+              "type": "move-to",
+              "point": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "line-to",
+              "point": [
+                200,
+                0
+              ]
+            },
+            {
+              "type": "line-to",
+              "point": [
+                200,
+                120
+              ]
+            },
+            {
+              "type": "line-to",
+              "point": [
+                0,
+                120
+              ]
+            },
+            {
+              "type": "close"
+            }
           ]
         }
       }
@@ -58,7 +117,10 @@
     {
       "id": "run",
       "components": {
-        "rig.meta.named": { "name": "Hello", "stableId": "run" },
+        "rig.meta.named": {
+          "name": "Hello",
+          "stableId": "run"
+        },
         "rig.media.text": {
           "text": "Hello",
           "font": "face",
@@ -70,7 +132,12 @@
           "startOffset": 8
         },
         "rig.paint.fill_stroke": {
-          "fillRgba": [0, 0, 0, 1],
+          "fillRgba": [
+            0,
+            0,
+            0,
+            1
+          ],
           "hasFill": true,
           "hasStroke": false
         },

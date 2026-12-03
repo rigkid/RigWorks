@@ -1,0 +1,10 @@
+{
+  "rig": "2.0.0",
+  "document": { "defaultUnit": "mm" },
+  "entities": [
+    {
+      "id": "note",
+      "components": { "rig.meta.named": { "name": "note" } }
+    }
+  ]
+}

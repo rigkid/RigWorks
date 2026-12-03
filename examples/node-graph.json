@@ -1,8 +1,7 @@
 {
-  "rig": "0.41.0",
+  "rig": "2.0.0",
   "document": {
-    "title": "Node graph",
-    "defaultUnit": "px"
+    "title": "Node graph"
   },
   "entities": [
     {
@@ -18,27 +17,53 @@
               "id": 1,
               "typeId": "float.const",
               "title": "Level",
-              "position": [40, 40],
+              "position": [
+                40,
+                40
+              ],
               "pins": [
-                { "id": 1, "name": "value", "kind": "out", "type": "float" }
+                {
+                  "id": 1,
+                  "name": "value",
+                  "kind": "out",
+                  "type": "float"
+                }
               ],
               "params": [
-                { "key": "value", "type": "float", "f": 0.75 }
+                {
+                  "key": "value",
+                  "type": "float",
+                  "f": 0.75
+                }
               ]
             },
             {
               "id": 2,
               "typeId": "visual.brightness",
               "title": "Brightness",
-              "position": [260, 40],
+              "position": [
+                260,
+                40
+              ],
               "pins": [
-                { "id": 1, "name": "in", "kind": "in", "type": "float" }
+                {
+                  "id": 1,
+                  "name": "in",
+                  "kind": "in",
+                  "type": "float"
+                }
               ],
               "params": []
             }
           ],
           "links": [
-            { "id": 1, "fromNode": 1, "fromPin": 1, "toNode": 2, "toPin": 1 }
+            {
+              "id": 1,
+              "fromNode": 1,
+              "fromPin": 1,
+              "toNode": 2,
+              "toPin": 1
+            }
           ],
           "nextId": 3
         }
@@ -47,8 +72,15 @@
     {
       "id": "graph-out",
       "components": {
-        "rig.meta.named": { "name": "graph output", "stableId": "graph-out" },
-        "rig.node.publish": { "pin": 1, "innerNode": 2, "innerPin": 1 }
+        "rig.meta.named": {
+          "name": "graph output",
+          "stableId": "graph-out"
+        },
+        "rig.node.publish": {
+          "pin": 1,
+          "innerNode": 2,
+          "innerPin": 1
+        }
       }
     }
   ]

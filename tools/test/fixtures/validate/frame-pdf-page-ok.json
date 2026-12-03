@@ -1,0 +1,20 @@
+{
+  "rig": "2.0.0",
+  "document": { "title": "PDF Y-up page" },
+  "entities": [
+    {
+      "id": "page-1",
+      "components": {
+        "rig.spatial.frame": {
+          "space": "2d",
+          "unit": "pt",
+          "right": "+x",
+          "up": "+y",
+          "frontFace": "ccw"
+        },
+        "rig.layout.page": { "width": 612, "height": 792 },
+        "rig.spatial.anchor": { "point": "bottom-left" }
+      }
+    }
+  ]
+}

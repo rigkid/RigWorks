@@ -1,14 +1,16 @@
 {
-  "rig": "0.31.0",
+  "rig": "2.0.0",
   "document": {
-    "title": "Flat brush for a CNC paint hold",
-    "defaultUnit": "mm"
+    "title": "Flat brush for a CNC paint hold"
   },
   "entities": [
     {
       "id": "sable-flat-12",
       "components": {
-        "rig.meta.named": { "name": "Sable flat 12", "stableId": "sable-flat-12" },
+        "rig.meta.named": {
+          "name": "Sable flat 12",
+          "stableId": "sable-flat-12"
+        },
         "rig.paint.brush": {
           "shape": "flat",
           "ferruleWidthMm": 12,
@@ -16,13 +18,25 @@
           "tipWidthMm": 0.8,
           "maxWidthMm": 10,
           "taperHeightMm": 6,
-          "taperP1": [0.333, 0.333],
-          "taperP2": [0.667, 0.667],
+          "taperP1": [
+            0.333,
+            0.333
+          ],
+          "taperP2": [
+            0.667,
+            0.667
+          ],
           "loadCapacityMm": 300,
           "lagTipMm": 0.4,
           "lagMaxMm": 3.2,
-          "lagP1": [0.333, 0.333],
-          "lagP2": [0.667, 0.667],
+          "lagP1": [
+            0.333,
+            0.333
+          ],
+          "lagP2": [
+            0.667,
+            0.667
+          ],
           "gapMaxMm": 1.5
         }
       }

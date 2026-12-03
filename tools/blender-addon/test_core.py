@@ -2,10 +2,10 @@
 
     python tools/blender-addon/test_core.py
 
-The fixture is a small scene in Blender space (Z-up, w-first habits
-already translated by the fake adapter): a cube in a collection, a
-camera, a sun, and a two-bone armature with a skinned flag. Expected
-values below are the Rig-space (Y-up) result from docs/blender.md.
+The fixture is a small scene in Blender space (Z-up, +Y forward, CCW):
+a cube in a collection, a camera, a sun, and a two-bone armature with a
+skinned flag. Expected values below stay in native Blender space, with
+rig.spatial.frame declaring the coordinate system on the scene root.
 """
 
 import json
@@ -121,18 +121,17 @@ def _entity(document, entity_id):
 
 
 class ConversionTests(unittest.TestCase):
-    def test_point_z_up_to_y_up(self):
-        self.assertEqual(core.convert_point((1, 2, 3)), (1, 3, -2))
-
-    def test_quaternion_about_blender_z_becomes_about_rig_y(self):
-        converted = core.convert_quaternion((0, 0, 0.382683, 0.92388))
-        for got, want in zip(converted, (0, 0.382683, 0, 0.92388)):
+    def test_camera_rx90_aligns_to_identity_along_blender_forward(self):
+        # Blender camera rotated +90 deg around X looks along +Y (horizontal forward).
+        rx90 = (0.70710678, 0.0, 0.0, 0.70710678)
+        aligned = core.align_camera_or_light_quaternion(rx90)
+        for got, want in zip(aligned, (0.0, 0.0, 0.0, 1.0)):
             self.assertAlmostEqual(got, want, places=5)
 
-    def test_identity_quaternion_survives(self):
-        converted = core.convert_quaternion((0, 0, 0, 1))
-        for got, want in zip(converted, (0, 0, 0, 1)):
-            self.assertAlmostEqual(got, want, places=6)
+    def test_unrotated_sun_shines_down_minus_z(self):
+        aligned = core.align_camera_or_light_quaternion((0.0, 0.0, 0.0, 1.0))
+        for got, want in zip(aligned, (-0.70710678, 0.0, 0.0, 0.70710678)):
+            self.assertAlmostEqual(got, want, places=5)
 
 
 class DocumentTests(unittest.TestCase):
@@ -143,19 +142,34 @@ class DocumentTests(unittest.TestCase):
     def test_no_warnings_for_supported_fixture(self):
         self.assertEqual(self.warnings, [])
 
-    def test_cube_position_is_y_up(self):
+    def test_scene_root_declares_native_blender_frame(self):
+        scene = _entity(self.document, "scene")
+        self.assertEqual(
+            scene["components"]["rig.spatial.frame"],
+            {
+                "space": "3d",
+                "unit": "m",
+                "handedness": "right",
+                "up": "+z",
+                "forward": "+y",
+                "frontFace": "ccw",
+            },
+        )
+        self.assertNotIn("defaultUnit", self.document["document"])
+
+    def test_cube_position_stays_native_z_up(self):
         cube = _entity(self.document, "cube")
         self.assertEqual(
-            cube["components"]["rig.spatial.transform"]["position"], [0, 1, 0])
+            cube["components"]["rig.spatial.transform"]["position"], [0, 0, 1])
         self.assertEqual(
             cube["components"]["rig.render.material"]["albedoRgb"],
             [0.8, 0.2, 0.1])
 
-    def test_camera_position_is_y_up(self):
+    def test_camera_position_stays_native_z_up(self):
         camera = _entity(self.document, "camera")
         self.assertEqual(
             camera["components"]["rig.spatial.transform"]["position"],
-            [0, 2, 6])
+            [0, -6, 2])
 
     def test_skeleton_and_bone_parenting(self):
         root = _entity(self.document, "root")
@@ -164,9 +178,9 @@ class DocumentTests(unittest.TestCase):
         tip = _entity(self.document, "tip")
         self.assertEqual(
             tip["components"]["rig.spatial.relationship"]["parent"], "root")
-        # Bone rest offset along Blender +Z is along Rig +Y.
+        # Bone rest offset stays in native Blender Z-up space.
         self.assertEqual(
-            tip["components"]["rig.spatial.transform"]["position"], [0, 1, 0])
+            tip["components"]["rig.spatial.transform"]["position"], [0, 0, 1])
 
     def test_skin_packs_four_influences_and_renormalizes(self):
         flag = _entity(self.document, "flag")
@@ -178,8 +192,8 @@ class DocumentTests(unittest.TestCase):
         weights = skin["jointWeights"][8:12]
         self.assertAlmostEqual(weights[0], 0.666667, places=5)
         self.assertAlmostEqual(weights[1], 0.333333, places=5)
-        # Inverse bind of Tip: translation (0, -1, 0) in column-major Rig space.
-        self.assertEqual(skin["inverseBind"][16 + 12:16 + 15], [0, -1, 0])
+        # Inverse bind of Tip: translation (0, 0, -1) in native Blender space.
+        self.assertEqual(skin["inverseBind"][16 + 12:16 + 15], [0, 0, -1])
 
     def test_action_samples_to_clip_and_tracks(self):
         wave = _entity(self.document, "wave")
@@ -194,8 +208,8 @@ class DocumentTests(unittest.TestCase):
         self.assertEqual(track["target"], "tip")
         self.assertEqual(track["times"], [0, 0.5, 1])
         self.assertEqual(track["stride"], 4)
-        # Middle key: about Blender Z, so about Rig Y.
-        for got, want in zip(track["values"][4:8], (0, 0.382683, 0, 0.92388)):
+        # Middle key stays about Blender Z (native frame).
+        for got, want in zip(track["values"][4:8], (0, 0, 0.382683, 0.92388)):
             self.assertAlmostEqual(got, want, places=5)
 
     def test_ids_are_unique(self):

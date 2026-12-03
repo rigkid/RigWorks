@@ -32,6 +32,6 @@ Inertial sample. Format when present. Pose is [`rig.spatial.transform`](../spati
 | `angularVelocityDegrees` | vec3 | Optional. Angular rate at load, degrees per second, in the sensor frame. Absent = not measured |
 | `device` | entity | Optional board / network entity; absent = local |
 
-`acceleration` and `angularVelocityDegrees` are the sample when the document is loaded. An author writes a known reading. A host that saves a running sensor writes the current sample. At rest in +Y-up, acceleration is about `[0, g, 0]`.
+`acceleration` and `angularVelocityDegrees` are the sample when the document is loaded. An author writes a known reading. A host that saves a running sensor writes the current sample. At rest, acceleration points along `+up` of the root [`rig.spatial.frame`](../spatial/frame.md) with magnitude `g` (for example `[0, g, 0]` in a `+y`-up metres frame, or `[0, 0, g]` in a `+z`-up metres frame).
 
 Orientation is the entity transform. Do not store a second quaternion here. Covariance, bias, and the sample history stay in the host. A ROS 2 node entity is a valid `device` - [docs/ros.md](../../docs/ros.md).

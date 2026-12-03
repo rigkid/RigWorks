@@ -34,7 +34,7 @@ Each property:
 | `integer` | int | When `type` is `int` |
 | `number` | float | When `type` is `float` |
 | `text` | string | When `type` is `string` |
-| `unit` | string | Optional. Unit label for the value (`mm`, `m2`, ...); absent = document `defaultUnit` or dimensionless |
+| `unit` | string | Optional. Unit label for the value (`mm`, `m2`, ...); absent = root [`rig.spatial.frame`](../spatial/frame.md) `unit` or dimensionless |
 
 Serialize `name`, `type`, and **only** the value field that `type` selects. Omit the others.
 

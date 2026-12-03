@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rig.works/schemas/rig.spatial.frame.schema.json",
+  "title": "rig.spatial.frame",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "space": {
+      "type": "string",
+      "enum": [
+        "2d",
+        "3d"
+      ]
+    },
+    "unit": {
+      "type": "string",
+      "enum": [
+        "m",
+        "cm",
+        "mm",
+        "in",
+        "pt",
+        "ft",
+        "px",
+        "upm"
+      ]
+    },
+    "up": {
+      "type": "string",
+      "enum": [
+        "+x",
+        "-x",
+        "+y",
+        "-y",
+        "+z",
+        "-z"
+      ]
+    },
+    "right": {
+      "type": "string",
+      "enum": [
+        "+x",
+        "-x",
+        "+y",
+        "-y"
+      ]
+    },
+    "forward": {
+      "type": "string",
+      "enum": [
+        "+x",
+        "-x",
+        "+y",
+        "-y",
+        "+z",
+        "-z"
+      ]
+    },
+    "handedness": {
+      "type": "string",
+      "enum": [
+        "right",
+        "left"
+      ]
+    },
+    "frontFace": {
+      "type": "string",
+      "enum": [
+        "ccw",
+        "cw"
+      ]
+    }
+  },
+  "required": [
+    "space",
+    "unit",
+    "up",
+    "frontFace"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "space": {
+            "const": "2d"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "right"
+        ],
+        "properties": {
+          "up": {
+            "enum": [
+              "+x",
+              "-x",
+              "+y",
+              "-y"
+            ]
+          },
+          "forward": false,
+          "handedness": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "space": {
+            "const": "3d"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "forward",
+          "handedness"
+        ],
+        "properties": {
+          "right": false
+        }
+      }
+    }
+  ],
+  "x-rig-maturity": "stable"
+}

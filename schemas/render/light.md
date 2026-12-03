@@ -1,7 +1,7 @@
 ---
 id: "rig.render.light"
 maturity: "stable"
-summary: "Pose on transform. Directional and spot shine along local −Z (world). Point and spot use world translation."
+summary: "Pose on transform. Directional and spot shine along local +forward of the root rig.spatial.frame. Point and spot use world translation."
 fields:
   - name: "enabled"
     ref: "bool"
@@ -59,7 +59,7 @@ fields:
 | `innerConeDegrees` | float | Optional. Spot penumbra inner half-angle; absent = 0. Ignored unless `type` is spot |
 | `outerConeDegrees` | float | Optional. Spot cone outer half-angle; absent = 45. Ignored unless `type` is spot |
 
-Pose on transform. Directional and spot shine along local −Z (world). Point and spot use world translation.
+Pose on transform. Directional and spot shine along local `+forward` of the root [`rig.spatial.frame`](../spatial/frame.md). Point and spot use world translation.
 
 A patched show lamp is this light plus [`rig.dmx.fixture`](../dmx/fixture.md) on the same entity. Looks compose [`rig.light.look`](../light/look.md).
 

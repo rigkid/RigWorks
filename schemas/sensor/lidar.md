@@ -77,6 +77,6 @@ Lidar scan pattern. Format when present. Pose is [`rig.spatial.transform`](../sp
 | `returns` | int | Optional. Echoes kept per ray. Absent = 1 |
 | `device` | entity | Optional board / network entity; absent = local |
 
-Yaw is about local +Y. Forward is local −Z, the same axis as a camera. `rangeMax` is greater than `rangeMin` when both are set. A host that sees otherwise skips the sensor.
+Yaw is about local `+up` and forward is local `+forward` of the root [`rig.spatial.frame`](../spatial/frame.md), the same convention as a camera. `rangeMax` is greater than `rangeMin` when both are set. A host that sees otherwise skips the sensor.
 
 The point cloud, per-channel elevation table, and the echo samples stay in the host. `returns` is how many to keep, not the samples. A ROS 2 node entity is a valid `device` - [docs/ros.md](../../docs/ros.md).

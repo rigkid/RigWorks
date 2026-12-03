@@ -219,6 +219,10 @@ const SEMANTIC_RULES = [
   "reference-not-solid",
   "tile-indices",
   "modular-range",
+  "frame-root-only",
+  "frame-axes-valid",
+  "frame-required",
+  "no-document-default-unit",
 ];
 
 // Component that only means something composed with another on the same entity.
@@ -226,9 +230,37 @@ const REQUIRED_COMPOSITION = {
   "rig.sensor.depth": "rig.spatial.camera",
   "rig.vr.eye": "rig.spatial.camera",
   "rig.sensor.gnss": "rig.place.geo",
+  "rig.layout.page": "rig.spatial.anchor",
 };
 
+function isSpatialSchema(id) {
+  return (
+    id === "rig.spatial.transform" ||
+    id === "rig.spatial.camera" ||
+    id === "rig.spatial.vertex" ||
+    id.startsWith("rig.geometry.") ||
+    id.startsWith("rig.cad.") ||
+    id.startsWith("rig.sim.") ||
+    id.startsWith("rig.vr.") ||
+    id.startsWith("rig.pcb.") ||
+    id === "rig.layout.page" ||
+    id === "rig.layout.frame" ||
+    id === "rig.render.light" ||
+    id === "rig.sensor.lidar" ||
+    id === "rig.sensor.imu" ||
+    id === "rig.sensor.depth"
+  );
+}
+
 function semanticChecks(data, errors) {
+  if (data?.document && Object.prototype.hasOwnProperty.call(data.document, "defaultUnit")) {
+    errors.push({
+      level: "error",
+      path: "/document/defaultUnit",
+      message: "document.defaultUnit was removed in RigWorks 2.0.0; declare length units on rig.spatial.frame (and optionally rig.layout.page.unit)",
+    });
+  }
+
   const entities = data.entities;
   const byId = new Map();
   entities.forEach((ent, ei) => { if (ent?.id && !byId.has(ent.id)) byId.set(ent.id, ei); });
@@ -423,6 +455,78 @@ function semanticChecks(data, errors) {
       current = parentOf.get(current);
     }
   }
+
+  // rig.spatial.frame rules: root-only, orthogonal axes, and required on spatial docs.
+  const frameRootIds = new Set();
+  entities.forEach((ent, ei) => {
+    const comps = ent?.components ?? {};
+    const frame = comps["rig.spatial.frame"];
+    if (!frame || typeof frame !== "object") return;
+    const base = `/entities/${ei}/components/rig.spatial.frame`;
+    const parent = comps["rig.spatial.relationship"]?.parent;
+    if (typeof parent === "string" && parent !== "") {
+      errors.push({
+        level: "error",
+        path: base,
+        message: "rig.spatial.frame is root-only and must not appear on a parented entity",
+      });
+    } else if (ent?.id) {
+      frameRootIds.add(ent.id);
+    }
+    if (frame.space === "2d" && typeof frame.right === "string" && typeof frame.up === "string") {
+      if (frame.right.slice(1) === frame.up.slice(1)) {
+        errors.push({
+          level: "error",
+          path: `${base}/up`,
+          message: `2d frame right (${frame.right}) and up (${frame.up}) must be orthogonal`,
+        });
+      }
+    }
+    if (frame.space === "3d" && typeof frame.up === "string" && typeof frame.forward === "string") {
+      if (frame.up.slice(1) === frame.forward.slice(1)) {
+        errors.push({
+          level: "error",
+          path: `${base}/forward`,
+          message: `3d frame up (${frame.up}) and forward (${frame.forward}) must be orthogonal`,
+        });
+      }
+    }
+  });
+
+  const resolvesToFrame = (startId) => {
+    const seen = new Set();
+    let cur = startId;
+    while (cur && !seen.has(cur)) {
+      if (frameRootIds.has(cur)) return true;
+      seen.add(cur);
+      cur = parentOf.get(cur);
+    }
+    return false;
+  };
+
+  let reportedMissingFrame = false;
+  entities.forEach((ent, ei) => {
+    const comps = ent?.components ?? {};
+    const spatialKey = Object.keys(comps).find(isSpatialSchema);
+    if (!spatialKey) return;
+    if (ent?.id && resolvesToFrame(ent.id)) return;
+    if (frameRootIds.size === 0) {
+      if (!reportedMissingFrame) {
+        reportedMissingFrame = true;
+        errors.push({
+          level: "error",
+          path: `/entities/${ei}/components/${spatialKey}`,
+          message: "spatial document requires a root entity carrying rig.spatial.frame (axes, unit, frontFace)",
+        });
+      }
+    } else if (frameRootIds.size > 1) {
+      errors.push({
+        level: "error",
+        path: `/entities/${ei}/components/${spatialKey}`,
+        message: "document has multiple rig.spatial.frame roots; parent this spatial entity under one of them",
+      });
+    }
+  });
 }
 
 let failed = false;

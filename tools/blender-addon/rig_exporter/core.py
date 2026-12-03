@@ -1,9 +1,10 @@
 """Build a Rig document (docs/blender.md) from a plain-dict Blender scene.
 
 This module never imports bpy. ``collect.py`` walks a live Blender scene
-and hands over plain dicts; everything here - id allocation, the Z-up to
-Y-up conversion, skin packing, action sampling - is testable with system
-Python (see ``../test_core.py``).
+and hands over plain dicts; everything here - id allocation, native
+Blender rig.spatial.frame emission, camera/light forward alignment, skin
+packing, action sampling - is testable with system Python (see
+``../test_core.py``).
 
 Plain scene shape (all matrices are 4x4 row-major, Blender space)::
 
@@ -48,19 +49,17 @@ import math
 import re
 
 # Sync with the RigWorks VERSION file when the Contract moves.
-RIG_VERSION = "1.4.0"
+RIG_VERSION = "2.0.0"
 
 _EPS = 1e-6
 
-# Blender (x, y, z) Z-up to Rig (x, z, -y) Y-up. A proper rotation
-# (det +1), so quaternion conjugation preserves angle direction.
-_BASIS = ((1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, -1.0, 0.0))
-_BASIS4 = (
-    (1.0, 0.0, 0.0, 0.0),
-    (0.0, 0.0, 1.0, 0.0),
-    (0.0, -1.0, 0.0, 0.0),
-    (0.0, 0.0, 0.0, 1.0),
-)
+# Blender world is right-handed, +Z up, +Y forward, CCW front faces,
+# while Blender camera and light datablocks look along local -Z at
+# identity. Multiplying a camera or directional/spot light's local
+# orientation on the right by R_x(-90 deg) aligns Rig's local +forward
+# (+Y in Blender's frame) with Blender's -Z aim axis.
+_HALF_SQRT2 = math.sqrt(0.5)
+_CAM_LIGHT_ALIGN_Q = (-_HALF_SQRT2, 0.0, 0.0, _HALF_SQRT2)
 
 
 def _clean(value):
@@ -147,24 +146,9 @@ def quat_mul(a, b):
     )
 
 
-_BASIS_Q = _mat3_to_quat(_BASIS)
-_BASIS_Q_INV = (-_BASIS_Q[0], -_BASIS_Q[1], -_BASIS_Q[2], _BASIS_Q[3])
-
-
-def convert_point(point):
-    """Blender Z-up point to Rig Y-up: (x, y, z) to (x, z, -y)."""
-    x, y, z = point
-    return (x, z, -y)
-
-
-def convert_quaternion(quat):
-    """Blender xyzw quaternion to Rig space by basis conjugation."""
-    return quat_mul(_BASIS_Q, quat_mul(quat, _BASIS_Q_INV))
-
-
-def convert_matrix(m):
-    """Blender-space 4x4 to Rig space: C * M * C-inverse."""
-    return mat_mul(_BASIS4, mat_mul(m, mat_invert(_BASIS4)))
+def align_camera_or_light_quaternion(quat):
+    """Map Blender's local -Z camera/light aim onto local +Y (+forward)."""
+    return quat_mul(quat, _CAM_LIGHT_ALIGN_Q)
 
 
 def _column_major(m):
@@ -195,14 +179,16 @@ class IdAllocator:
 # Document assembly
 # ---------------------------------------------------------------------------
 
-def _transform_component(matrix, *, posed=None):
+def _transform_component(matrix, *, align_aim=False):
     """Rig transform from a Blender local matrix; identity fields omitted."""
     position, quat, scale = mat_decompose(matrix)
+    if align_aim:
+        quat = align_camera_or_light_quaternion(quat)
     component = {}
-    rig_pos = _clean_seq(convert_point(position))
+    rig_pos = _clean_seq(position)
     if any(abs(v) > _EPS for v in rig_pos):
         component["position"] = rig_pos
-    rig_quat = _clean_seq(convert_quaternion(quat))
+    rig_quat = _clean_seq(quat)
     if rig_quat != [0.0, 0.0, 0.0, 1.0]:
         component["rotation"] = rig_quat
     rig_scale = _clean_seq(scale)
@@ -225,9 +211,18 @@ def build_document(scene):
         return entity_id
 
     scene_name = scene.get("name") or "Scene"
+    scene_unit = scene.get("unit") or "m"
     scene_id = add_entity(ids.alloc(scene_name), {
         "rig.meta.named": {"name": scene_name, "stableId": scene_name},
         "rig.spatial.vertex": {},
+        "rig.spatial.frame": {
+            "space": "3d",
+            "unit": scene_unit,
+            "handedness": "right",
+            "up": "+z",
+            "forward": "+y",
+            "frontFace": "ccw",
+        },
     })
 
     # Collections become groups; scene path is the stableId.
@@ -263,6 +258,7 @@ def build_document(scene):
         return asset_ids[path]
 
     object_ids = {}
+    aim_aligned_targets = set()
     bone_ids = {}  # (armature object name, bone name) -> entity id
     skeleton_ids = {}  # armature object name -> entity holding rig.anim.skeleton
     pending_skins = []
@@ -281,20 +277,25 @@ def build_document(scene):
             "rig.meta.named": {"name": name, "stableId": stable_path(obj)},
             "rig.spatial.relationship": {"parent": parent_id},
         }
-        transform = _transform_component(obj["matrixLocal"])
+        otype = obj.get("type")
+        align_aim = (otype == "CAMERA") or (
+            otype == "LIGHT" and (obj.get("light") or {}).get("type") in ("SUN", "SPOT")
+        )
+        if align_aim:
+            aim_aligned_targets.add(entity_id)
+        transform = _transform_component(obj["matrixLocal"], align_aim=align_aim)
         if transform:
             components["rig.spatial.transform"] = transform
         if obj.get("hide"):
             components["rig.render.visibility"] = {"visible": False}
 
-        otype = obj.get("type")
         if otype == "EMPTY":
             components["rig.spatial.vertex"] = {}
         elif otype == "MESH" and obj.get("mesh"):
             mesh = obj["mesh"]
             geometry = {
                 "positions": _clean_seq(
-                    c for v in mesh["positions"] for c in convert_point(v)),
+                    c for v in mesh["positions"] for c in v),
                 "indices": list(mesh.get("indices") or []),
                 "mode": "triangles",
             }
@@ -303,7 +304,7 @@ def build_document(scene):
                 geometry["loopSizes"] = list(mesh["loopSizes"])
             if mesh.get("normals"):
                 geometry["normals"] = _clean_seq(
-                    c for n in mesh["normals"] for c in convert_point(n))
+                    c for n in mesh["normals"] for c in n)
             if mesh.get("texcoords"):
                 geometry["texcoords"] = _clean_seq(
                     c for uv in mesh["texcoords"] for c in uv)
@@ -431,7 +432,7 @@ def build_document(scene):
             "skeleton": skeleton_ids.get(skin["armature"]),
             "joints": joint_ids,
             "inverseBind": _clean_seq(
-                c for m in skin["inverseBind"] for c in _column_major(convert_matrix(m))),
+                c for m in skin["inverseBind"] for c in _column_major(m)),
             "jointIndices": indices,
             "jointWeights": weights,
         }
@@ -479,10 +480,12 @@ def build_document(scene):
             if target is None:
                 continue
             tracks[(target, "position")][1].append(
-                (sample["time"], _clean_seq(convert_point(sample["position"]))))
+                (sample["time"], _clean_seq(sample["position"])))
+            sample_q = tuple(sample["quaternion"])
+            if target in aim_aligned_targets:
+                sample_q = align_camera_or_light_quaternion(sample_q)
             tracks[(target, "rotation")][1].append(
-                (sample["time"],
-                 _clean_seq(convert_quaternion(tuple(sample["quaternion"])))))
+                (sample["time"], _clean_seq(sample_q)))
             tracks[(target, "scale")][1].append(
                 (sample["time"], _clean_seq(sample["scale"])))
         for (target, key), (stride, keys) in sorted(tracks.items()):
@@ -507,7 +510,6 @@ def build_document(scene):
         "rig": RIG_VERSION,
         "document": {
             "title": scene_name,
-            "defaultUnit": scene.get("unit") or "m",
         },
         "entities": entities,
     }

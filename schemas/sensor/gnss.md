@@ -36,6 +36,6 @@ The coordinates are [`rig.place.geo`](../place/geo.md) on this entity. This comp
 | `verticalMetres` | float | Optional. Vertical accuracy, metres. Absent = unknown |
 | `device` | entity | Optional. Absent = local |
 
-Accuracy is metres whatever `document.defaultUnit` says. Absent [`rig.place.geo`](../place/geo.md) means no fix was measured. The satellite list and the NMEA stream stay in the host.
+Accuracy is metres whatever the root [`rig.spatial.frame`](../spatial/frame.md) `unit` says. Absent [`rig.place.geo`](../place/geo.md) means no fix was measured. The satellite list and the NMEA stream stay in the host.
 
 Scene pose of the antenna is [`rig.spatial.transform`](../spatial/transform.md). Geodetic and scene coordinates are different homes.

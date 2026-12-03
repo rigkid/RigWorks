@@ -71,10 +71,10 @@ function buildDocumentSchema(componentIds) {
           author: { type: "string" },
           createdAt: { type: "string" },
           modifiedAt: { type: "string" },
-          defaultUnit: { type: "string" },
           colorSpace: {
             type: "string",
-            description: "Colour space for all rgba/rgb values (default: srgb).",
+            description:
+              "Colour space token for all rgba/rgb values (e.g. srgb, linear-srgb, display-p3, acescg). Absent = untagged (no colour profile declared); hosts that must convert untagged RGB treat it as srgb.",
           },
           language: {
             type: "string",

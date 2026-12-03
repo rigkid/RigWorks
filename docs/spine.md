@@ -19,7 +19,7 @@ One compiler that emits Spine 4.3 JSON is [rig-c](https://rig-c.org/). Its `rigc
 | Weighted mesh | Same mesh plus [`rig.anim.skin`](../schemas/anim/skin.md) (four influences, `inverseBind`) |
 | Draw order | [`rig.spatial.layer`](../schemas/spatial/layer.md) `order` on the drawable |
 
-Axis conversion sits at the edge: Spine 2D is Y-up; Rig 2D is +X right, +Y down ([document Axes](../schemas/document.md#axes)). Rotation on the 2D plane is a quaternion about local Z. Baked animation keys already include IK and path-constraint solves, so those solvers stay in the file that was compiled.
+Spine 2D is `+X` right, `+Y` up — declare `{ "space": "2d", "unit": "px", "right": "+x", "up": "+y", "frontFace": "ccw" }` on the root [`rig.spatial.frame`](../schemas/spatial/frame.md) (no axis flip needed on export; hosts with another frame convert on import). Rotation on the 2D plane is a quaternion about local Z. Baked animation keys already include IK and path-constraint solves, so those solvers stay in the file that was compiled.
 
 [`rig.anim.skin`](../schemas/anim/skin.md) is four influences per vertex. A measured Spine 4.3 character (rig-c rigboy: 16 region attachments, 3 weighted meshes, 1650 weighted vertices) used at most three bones on any vertex. A host that reads a vertex with more keeps the four heaviest weights and renormalizes.
 

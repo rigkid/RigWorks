@@ -287,6 +287,46 @@ describe("rig-validate", () => {
       fs.rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it("accepts a 3D left-handed Unreal coordinate frame", () => {
+    const r = run([fix("frame-unreal-ok.json")]);
+    assert.equal(r.status, 0, r.stderr + r.stdout);
+  });
+
+  it("accepts a 2D Y-up PDF page with bottom-left anchor", () => {
+    const r = run([fix("frame-pdf-page-ok.json")]);
+    assert.equal(r.status, 0, r.stderr + r.stdout);
+  });
+
+  it("flags spatial entity without a root rig.spatial.frame", () => {
+    const r = run([fix("semantic-frame-missing.json")]);
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /rig\.spatial\.frame/);
+  });
+
+  it("flags rig.spatial.frame placed on a parented child", () => {
+    const r = run([fix("semantic-frame-nested.json")]);
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /root-only/);
+  });
+
+  it("flags non-orthogonal axes on rig.spatial.frame", () => {
+    const r = run([fix("semantic-frame-nonorthogonal.json")]);
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /orthogonal/);
+  });
+
+  it("flags removed document.defaultUnit", () => {
+    const r = run([fix("semantic-default-unit.json")]);
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /defaultUnit/);
+  });
+
+  it("flags rig.layout.page without rig.spatial.anchor", () => {
+    const r = run([fix("semantic-page-no-anchor.json")]);
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /composes rig\.spatial\.anchor/);
+  });
 });
 
 function crc32(u8) {

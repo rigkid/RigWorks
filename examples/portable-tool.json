@@ -1,14 +1,16 @@
 {
-  "rig": "0.9.0",
+  "rig": "2.0.0",
   "document": {
-    "title": "Portable LFO tool - load in any UI pack",
-    "defaultUnit": "px"
+    "title": "Portable LFO tool - load in any UI pack"
   },
   "entities": [
     {
       "id": "lfo",
       "components": {
-        "rig.meta.named": { "name": "Pulse", "stableId": "lfo" },
+        "rig.meta.named": {
+          "name": "Pulse",
+          "stableId": "lfo"
+        },
         "rig.mod.lfo": {
           "waveform": "sine",
           "frequency": 1.25,
@@ -21,17 +23,33 @@
     {
       "id": "tint",
       "components": {
-        "rig.meta.named": { "name": "Tint", "stableId": "tint" },
+        "rig.meta.named": {
+          "name": "Tint",
+          "stableId": "tint"
+        },
         "rig.paint.solid": {
-          "rgba": [0.2, 0.7, 1, 1],
-          "cmyk": [0, 0, 0, 0]
+          "rgba": [
+            0.2,
+            0.7,
+            1,
+            1
+          ],
+          "cmyk": [
+            0,
+            0,
+            0,
+            0
+          ]
         }
       }
     },
     {
       "id": "lfo-tool",
       "components": {
-        "rig.meta.named": { "name": "LFO tool", "stableId": "lfo-tool" },
+        "rig.meta.named": {
+          "name": "LFO tool",
+          "stableId": "lfo-tool"
+        },
         "rig.ui.panel": {
           "role": "mod.lfo",
           "order": 0,
@@ -44,7 +62,10 @@
     {
       "id": "grp-mod",
       "components": {
-        "rig.meta.named": { "name": "Modulator", "stableId": "grp-mod" },
+        "rig.meta.named": {
+          "name": "Modulator",
+          "stableId": "grp-mod"
+        },
         "rig.ui.group": {
           "panel": "lfo-tool",
           "parent": null,
@@ -57,7 +78,10 @@
     {
       "id": "grp-look",
       "components": {
-        "rig.meta.named": { "name": "Look", "stableId": "grp-look" },
+        "rig.meta.named": {
+          "name": "Look",
+          "stableId": "grp-look"
+        },
         "rig.ui.group": {
           "panel": "lfo-tool",
           "parent": null,
@@ -70,7 +94,10 @@
     {
       "id": "ctrl-freq",
       "components": {
-        "rig.meta.named": { "name": "Frequency", "stableId": "ctrl-freq" },
+        "rig.meta.named": {
+          "name": "Frequency",
+          "stableId": "ctrl-freq"
+        },
         "rig.ui.control": {
           "panel": "lfo-tool",
           "group": "grp-mod",
@@ -90,7 +117,10 @@
     {
       "id": "ctrl-amp",
       "components": {
-        "rig.meta.named": { "name": "Amplitude", "stableId": "ctrl-amp" },
+        "rig.meta.named": {
+          "name": "Amplitude",
+          "stableId": "ctrl-amp"
+        },
         "rig.ui.control": {
           "panel": "lfo-tool",
           "group": "grp-mod",
@@ -110,7 +140,10 @@
     {
       "id": "ctrl-wave",
       "components": {
-        "rig.meta.named": { "name": "Waveform", "stableId": "ctrl-wave" },
+        "rig.meta.named": {
+          "name": "Waveform",
+          "stableId": "ctrl-wave"
+        },
         "rig.ui.control": {
           "panel": "lfo-tool",
           "group": "grp-mod",
@@ -118,7 +151,12 @@
           "target": "lfo",
           "propertyKey": "waveform",
           "type": "enum",
-          "options": ["sine", "tri", "saw", "square"],
+          "options": [
+            "sine",
+            "tri",
+            "saw",
+            "square"
+          ],
           "enabled": true,
           "readOnly": false,
           "widget": "dropdown"
@@ -128,7 +166,10 @@
     {
       "id": "ctrl-tint",
       "components": {
-        "rig.meta.named": { "name": "Tint", "stableId": "ctrl-tint" },
+        "rig.meta.named": {
+          "name": "Tint",
+          "stableId": "ctrl-tint"
+        },
         "rig.ui.control": {
           "panel": "lfo-tool",
           "group": "grp-look",
@@ -145,7 +186,10 @@
     {
       "id": "act-reset",
       "components": {
-        "rig.meta.named": { "name": "Reset phase", "stableId": "act-reset" },
+        "rig.meta.named": {
+          "name": "Reset phase",
+          "stableId": "act-reset"
+        },
         "rig.ui.action": {
           "panel": "lfo-tool",
           "group": "grp-mod",

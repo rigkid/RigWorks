@@ -1,0 +1,11 @@
+{
+  "rig": "2.0.0",
+  "entities": [
+    {
+      "id": "dot",
+      "components": {
+        "rig.spatial.transform": { "position": [1, 2, 3] }
+      }
+    }
+  ]
+}

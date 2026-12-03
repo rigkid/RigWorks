@@ -1,7 +1,7 @@
 ---
 id: "rig.cad.revolve"
 maturity: "stable"
-summary: "Solid from a 2D profile spun about local +Y. Format when present."
+summary: "Solid from a 2D profile spun about local +up of the root rig.spatial.frame. Format when present."
 fields:
   - name: "profile"
     ref: "entity"
@@ -19,7 +19,7 @@ fields:
 ---
 # `rig.cad.revolve`
 
-Solid from a 2D profile spun about local +Y. Format when present.
+Solid from a 2D profile spun about local `+up` of the root [`rig.spatial.frame`](../spatial/frame.md). Format when present.
 
 | Field | Type | Meaning |
 |-------|------|---------|

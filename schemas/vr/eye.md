@@ -24,6 +24,6 @@ Projection is [`rig.spatial.camera`](../spatial/camera.md). Pose is [`rig.spatia
 | `side` | enum | `left`, `right` |
 | `headset` | entity | Optional. [`rig.vr.headset`](headset.md). Absent = the player's only headset |
 
-Left is −X from the head in the 3D axes ([document.md](../document.md#axes)). The eye looks along local −Z.
+Left is `-right` from the head in the root [`rig.spatial.frame`](../spatial/frame.md). The eye looks along local `+forward`.
 
 A depth image on this view is [`rig.sensor.depth`](../sensor/depth.md) on the same entity. The depth buffer stays in the host.

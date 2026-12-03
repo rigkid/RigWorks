@@ -27,7 +27,7 @@ fields:
   - name: "texcoords"
     type: "array"
     itemsType: "number"
-    meaning: "Optional per-vertex uv, tightly packed (u0,v0,u1,...); empty = none"
+    meaning: "Optional per-vertex uv, tightly packed (u0,v0,u1,...), (0,0) at bottom-left (v up); empty = none"
   - name: "mode"
     type: "string"
     enum: ["triangles","lines","line-strip"]
@@ -53,12 +53,14 @@ Indexed mesh. Format when present.
 | `indices` | uint32[] | Triangle (or line) tessellation; empty = sequential. Hosts may rebuild this from `loops`. |
 | `loops` | uint32[] | Optional concatenated n-gon vertex indices (authored faces). Empty = faces are implicit triangles from `indices`. |
 | `loopSizes` | uint32[] | Optional vertex count per authored face; sum equals `loops.length`. A cube is six 4-gons, not twelve triangles. |
-| `texcoords` | float[] | Optional per-vertex uv, tightly packed (u0,v0,u1,...); empty = none |
+| `texcoords` | float[] | Optional per-vertex uv, tightly packed (u0,v0,u1,...), `(0, 0)` at bottom-left (`v` up); empty = none |
 | `mode` | enum | triangles, lines, line-strip |
 | `faceColors` | vec4[] | Optional per-face colour |
 | `facePalette` | uint8[] | Optional per-face palette index |
 
 One packing only - packed `float[]`, not `vec3[]` / `vec2[]` beside it. Hosts may expand for editors; the wire form stays flat. Mesh corners are these arrays, not [`rig.spatial.vertex`](../spatial/vertex.md) entities.
+
+`texcoords` use bottom-left UV origin: `(0, 0)` is the bottom-left corner of the image (`u` right, `v` up, matching OpenGL, Blender, and OBJ). Hosts whose native UV origin is top-left (Direct3D, Vulkan, WebGPU, glTF, Unreal) convert `v' = 1 - v` at the import/export boundary.
 
 `faceColors` and `facePalette` are alternatives. Carrying both on one mesh is a document error (same rule as inline vs referenced paint). When `loops` is present they are one entry per authored face (per `loopSizes` row), not per tessellated triangle.
 

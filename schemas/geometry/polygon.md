@@ -31,7 +31,7 @@ Freeform polygon with explicit vertices. Format when present.
 
 This is a **single** ring. Compound shapes with holes use [`rig.geometry.path`](path.md) (extra `move-to` ... `close` subpaths). A lone ring used as a CAD boolean / extrude operand still has orientation: reverse `points` to flip it.
 
-**2D page space** (+X right, +Y down): clockwise shoelace = outer / solid; counter-clockwise = hole (boolean difference or profile cutout). Under `fillRule: nonzero`, opposite winding punches a hole. Under `evenodd`, overlap toggles.
+Outer / solid winding follows the root [`rig.spatial.frame`](../spatial/frame.md) `frontFace` (`cw` in screen / Y-down frames, `ccw` in PDF / PostScript / Y-up frames); the opposite winding is a hole (boolean difference or profile cutout). Under `fillRule: nonzero`, opposite winding punches a hole. Under `evenodd`, overlap toggles.
 
 Do not put `fillRule` on paint. Do not add a `winding` field here or on rectangle / ellipse / star / ring.
 

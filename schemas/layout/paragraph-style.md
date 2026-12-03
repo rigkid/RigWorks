@@ -148,7 +148,7 @@ Based-on chains stay acyclic. A cycle is a document error. Do not put these fiel
 
 ## Units
 
-`fontSize`, `leading`, `spaceBefore`, `spaceAfter`, `firstLineIndent`, `leftIndent`, and `rightIndent` are points (1/72 in), whatever `document.defaultUnit` or the page `unit` says. Type is measured in points in every tool that sets it; frames and pages keep the document unit.
+`fontSize`, `leading`, `spaceBefore`, `spaceAfter`, `firstLineIndent`, `leftIndent`, and `rightIndent` are points (1/72 in), whatever the root [`rig.spatial.frame`](../spatial/frame.md) `unit` or the page `unit` says. Type is measured in points in every tool that sets it; frames and pages keep the frame unit.
 
 ## Role variants
 

@@ -1,5 +1,5 @@
 {
-  "version": "1.11.0",
+  "version": "2.0.0",
   "generatedBy": "tools/gen-schemas.mjs - do not hand-edit; edit frontmatter in schemas/<domain>/<name>.md",
   "schemas": [
     {
@@ -1660,13 +1660,13 @@
           "name": "radius",
           "type": "float",
           "required": true,
-          "meaning": "Radius in the local XZ plane"
+          "meaning": "Radius in the plane perpendicular to the root frame's up axis"
         },
         {
           "name": "height",
           "type": "float",
           "required": true,
-          "meaning": "Length along local +Y"
+          "meaning": "Length along local +up of the root rig.spatial.frame"
         },
         {
           "name": "circularSegments",
@@ -1679,8 +1679,8 @@
           "name": "center",
           "type": "bool",
           "required": false,
-          "meaning": "Optional. Absent = true: the cylinder is centred on the local origin along Y. False: the origin is the base, height runs +Y",
-          "absent": "true: the cylinder is centred on the local origin along Y"
+          "meaning": "Optional. Absent = true: the cylinder is centred on the local origin along up. False: the origin is the base, height runs +up",
+          "absent": "true: the cylinder is centred on the local origin along up"
         }
       ]
     },
@@ -1721,7 +1721,7 @@
           "name": "value",
           "type": "float",
           "required": true,
-          "meaning": "Driving or displayed number. Scene length (document.defaultUnit) except angle, which is degrees"
+          "meaning": "Driving or displayed number. Scene length (root rig.spatial.frame unit) except angle, which is degrees"
         },
         {
           "name": "measurement",
@@ -1876,7 +1876,7 @@
     {
       "id": "rig.cad.revolve",
       "maturity": "stable",
-      "summary": "Solid from a 2D profile spun about local +Y. Format when present.",
+      "summary": "Solid from a 2D profile spun about local +up of the root rig.spatial.frame. Format when present.",
       "prose": "schemas/cad/revolve.md",
       "schema": "schemas/json/rig.cad.revolve.schema.json",
       "fields": [
@@ -3747,7 +3747,7 @@
           "name": "texcoords",
           "type": "array<number>",
           "required": false,
-          "meaning": "Optional per-vertex uv, tightly packed (u0,v0,u1,...); empty = none"
+          "meaning": "Optional per-vertex uv, tightly packed (u0,v0,u1,...), (0,0) at bottom-left (v up); empty = none"
         },
         {
           "name": "mode",
@@ -3930,13 +3930,13 @@
           "name": "x",
           "type": "float",
           "required": true,
-          "meaning": "Left edge, local space"
+          "meaning": "Minimum X edge, local space"
         },
         {
           "name": "y",
           "type": "float",
           "required": true,
-          "meaning": "Top edge, local space"
+          "meaning": "Minimum Y edge, local space (top when frame up is -y; bottom when frame up is +y)"
         },
         {
           "name": "width",
@@ -4987,7 +4987,7 @@
           "name": "width",
           "type": "float",
           "required": true,
-          "meaning": "Box width in the parent page unit (or document.defaultUnit)"
+          "meaning": "Box width in the parent page unit (or root rig.spatial.frame unit)"
         },
         {
           "name": "height",
@@ -5227,9 +5227,18 @@
         },
         {
           "name": "unit",
-          "type": "string",
+          "type": "enum",
           "required": false,
-          "meaning": "Optional. Overrides the document defaultUnit for this page (\"mm\", \"px\", \"in\")"
+          "meaning": "Optional. Overrides the root rig.spatial.frame unit for this page",
+          "enum": [
+            "m",
+            "cm",
+            "mm",
+            "in",
+            "pt",
+            "ft",
+            "px"
+          ]
         },
         {
           "name": "margins",
@@ -10701,7 +10710,7 @@
     {
       "id": "rig.render.light",
       "maturity": "stable",
-      "summary": "Pose on transform. Directional and spot shine along local −Z (world). Point and spot use world translation.",
+      "summary": "Pose on transform. Directional and spot shine along local +forward of the root rig.spatial.frame. Point and spot use world translation.",
       "prose": "schemas/render/light.md",
       "schema": "schemas/json/rig.render.light.schema.json",
       "fields": [
@@ -11573,8 +11582,8 @@
           "name": "up",
           "type": "vec3",
           "required": false,
-          "meaning": "Optional. Up axis; absent = +Y",
-          "absent": "+Y"
+          "meaning": "Optional. Up axis; absent = root rig.spatial.frame up",
+          "absent": "root rig.spatial.frame up"
         },
         {
           "name": "floorSnap",
@@ -11856,8 +11865,8 @@
           "name": "axis",
           "type": "vec3",
           "required": false,
-          "meaning": "Optional. Hinge or slider axis in a's local space; absent = local +Y",
-          "absent": "local +Y"
+          "meaning": "Optional. Hinge or slider axis in a's local space; absent = root rig.spatial.frame up",
+          "absent": "root rig.spatial.frame up"
         },
         {
           "name": "min",
@@ -12235,7 +12244,7 @@
           "name": "leftDegrees",
           "type": "float",
           "required": false,
-          "meaning": "Optional. Signed degrees from −Z to the left clip plane. Negative when that plane sits left of the axis"
+          "meaning": "Optional. Signed degrees from local +forward to the left clip plane. Negative when that plane sits left of the axis"
         },
         {
           "name": "rightDegrees",
@@ -12288,6 +12297,101 @@
           "required": false,
           "meaning": "Optional. Keep aspect when the viewport changes; absent = false",
           "absent": "false"
+        }
+      ]
+    },
+    {
+      "id": "rig.spatial.frame",
+      "maturity": "stable",
+      "summary": "Coordinate frame, length unit, and front-face winding for a spatial root. Format when present.",
+      "prose": "schemas/spatial/frame.md",
+      "schema": "schemas/json/rig.spatial.frame.schema.json",
+      "fields": [
+        {
+          "name": "space",
+          "type": "enum",
+          "required": true,
+          "meaning": "Dimensionality of this spatial root (2d or 3d)",
+          "enum": [
+            "2d",
+            "3d"
+          ]
+        },
+        {
+          "name": "unit",
+          "type": "enum",
+          "required": true,
+          "meaning": "Length unit for transforms, geometry, and scene lengths under this root (upm = font units per em on rig.font.face)",
+          "enum": [
+            "m",
+            "cm",
+            "mm",
+            "in",
+            "pt",
+            "ft",
+            "px",
+            "upm"
+          ]
+        },
+        {
+          "name": "up",
+          "type": "enum",
+          "required": true,
+          "meaning": "Semantic up axis. 2d allows +x, -x, +y, -y; 3d allows all six",
+          "enum": [
+            "+x",
+            "-x",
+            "+y",
+            "-y",
+            "+z",
+            "-z"
+          ]
+        },
+        {
+          "name": "right",
+          "type": "enum",
+          "required": false,
+          "meaning": "Optional. Required when space is 2d (orthogonal to up); forbidden when space is 3d",
+          "enum": [
+            "+x",
+            "-x",
+            "+y",
+            "-y"
+          ]
+        },
+        {
+          "name": "forward",
+          "type": "enum",
+          "required": false,
+          "meaning": "Optional. Required when space is 3d (orthogonal to up); forbidden when space is 2d",
+          "enum": [
+            "+x",
+            "-x",
+            "+y",
+            "-y",
+            "+z",
+            "-z"
+          ]
+        },
+        {
+          "name": "handedness",
+          "type": "enum",
+          "required": false,
+          "meaning": "Optional. Required when space is 3d (right = forward x up for right, up x forward for left); forbidden when space is 2d",
+          "enum": [
+            "right",
+            "left"
+          ]
+        },
+        {
+          "name": "frontFace",
+          "type": "enum",
+          "required": true,
+          "meaning": "Visual front-face or outer-contour winding when viewed from the front (ccw or cw)",
+          "enum": [
+            "ccw",
+            "cw"
+          ]
         }
       ]
     },
@@ -12970,7 +13074,7 @@
           "name": "preferredWidth",
           "type": "float",
           "required": false,
-          "meaning": "Optional. Advisory width hint in the document's defaultUnit; hosts may ignore"
+          "meaning": "Optional. Advisory width hint in the root rig.spatial.frame unit (or host UI pixels when no spatial frame exists); hosts may ignore"
         },
         {
           "name": "preferredHeight",
@@ -13541,7 +13645,7 @@
           "name": "bounds",
           "type": "array",
           "required": false,
-          "meaning": "Optional. Play-area polygon. Each item is **x, z** in this space, scene units. At least 3. Absent = no recorded boundary",
+          "meaning": "Optional. Play-area polygon on the floor plane perpendicular to the root frame's up axis, scene units. At least 3. Absent = no recorded boundary",
           "absent": "no recorded boundary"
         }
       ]

@@ -1,0 +1,31 @@
+{
+  "rig": "2.0.0",
+  "document": {
+    "title": "Unreal left-handed frame",
+    "colorSpace": "linear-srgb"
+  },
+  "entities": [
+    {
+      "id": "world",
+      "components": {
+        "rig.meta.named": { "name": "World" },
+        "rig.spatial.vertex": {},
+        "rig.spatial.frame": {
+          "space": "3d",
+          "unit": "cm",
+          "handedness": "left",
+          "up": "+z",
+          "forward": "+x",
+          "frontFace": "cw"
+        }
+      }
+    },
+    {
+      "id": "actor",
+      "components": {
+        "rig.spatial.relationship": { "parent": "world" },
+        "rig.spatial.transform": { "position": [100, 0, 50] }
+      }
+    }
+  ]
+}

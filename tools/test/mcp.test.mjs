@@ -69,12 +69,32 @@ describe("rig-mcp", () => {
     try {
       const good = await call("tools/call", {
         name: "validate_document",
-        arguments: { document: { rig: "1.0.0", entities: [{ id: "a", components: { "rig.spatial.vertex": {} } }] } },
+        arguments: {
+          document: {
+            rig: "2.0.0",
+            entities: [
+              {
+                id: "a",
+                components: {
+                  "rig.spatial.vertex": {},
+                  "rig.spatial.frame": {
+                    space: "3d",
+                    unit: "m",
+                    handedness: "right",
+                    up: "+y",
+                    forward: "-z",
+                    frontFace: "ccw",
+                  },
+                },
+              },
+            ],
+          },
+        },
       });
       assert.match(good.result.content[0].text, /^exit 0/);
       const bad = await call("tools/call", {
         name: "validate_document",
-        arguments: { document: { rig: "1.0.0", entities: [{ id: "a", components: { "rig.geometry.rectangle": { x: 0, y: 0, width: -2, height: 5 } } }] }, strict: true },
+        arguments: { document: { rig: "2.0.0", entities: [{ id: "a", components: { "rig.geometry.rectangle": { x: 0, y: 0, width: -2, height: 5 } } }] }, strict: true },
       });
       assert.match(bad.result.content[0].text, /^exit 1/);
     } finally {

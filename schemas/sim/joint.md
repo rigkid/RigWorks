@@ -26,8 +26,8 @@ fields:
     absent: "origin"
   - name: "axis"
     ref: "vec3"
-    meaning: "Optional. Hinge or slider axis in a's local space; absent = local +Y"
-    absent: "local +Y"
+    meaning: "Optional. Hinge or slider axis in a's local space; absent = root rig.spatial.frame up"
+    absent: "root rig.spatial.frame up"
   - name: "min"
     ref: "float"
     meaning: "Optional. Lower limit. Degrees for hinge, distance for distance / slider. Absent = unlimited"
@@ -86,7 +86,7 @@ Constraint between two bodies. Format when present.
 | `b` | entity | Second body |
 | `anchorA` | vec3 | Optional. Anchor in `a`'s local space; absent = origin |
 | `anchorB` | vec3 | Optional. Anchor in `b`'s local space; absent = origin |
-| `axis` | vec3 | Optional. Hinge or slider axis in `a`'s local space; absent = local +Y |
+| `axis` | vec3 | Optional. Hinge or slider axis in `a`'s local space; absent = root [`rig.spatial.frame`](../spatial/frame.md) `up` |
 | `min` | float | Optional. Lower limit. Degrees for `hinge`, distance for `distance` / `slider`. Absent = unlimited |
 | `max` | float | Optional. Upper limit, same units as `min`. Absent = unlimited |
 | `stiffness` | float | Optional. Spring stiffness. Meaningful for `spring` |

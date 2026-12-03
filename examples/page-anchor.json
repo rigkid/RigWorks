@@ -1,37 +1,111 @@
 {
-  "rig": "0.14.0",
+  "rig": "2.0.0",
   "document": {
-    "title": "Page + entity anchor",
-    "defaultUnit": "px"
+    "title": "Page + entity anchor"
   },
   "entities": [
     {
+      "id": "world",
+      "components": {
+        "rig.meta.named": {
+          "name": "World"
+        },
+        "rig.spatial.vertex": {},
+        "rig.spatial.frame": {
+          "space": "2d",
+          "unit": "px",
+          "right": "+x",
+          "up": "-y",
+          "frontFace": "cw"
+        }
+      }
+    },
+    {
       "id": "artboard",
       "components": {
-        "rig.meta.named": { "name": "Artboard" },
-        "rig.layout.page": { "width": 800, "height": 600, "index": 0 },
-        "rig.spatial.anchor": { "point": "center" },
-        "rig.spatial.transform": { "position": [0, 0, 0] }
+        "rig.meta.named": {
+          "name": "Artboard"
+        },
+        "rig.layout.page": {
+          "width": 800,
+          "height": 600,
+          "index": 0
+        },
+        "rig.spatial.anchor": {
+          "point": "center"
+        },
+        "rig.spatial.transform": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        }
       }
     },
     {
       "id": "badge",
       "components": {
-        "rig.meta.named": { "name": "Badge" },
-        "rig.spatial.relationship": { "parent": "artboard", "order": 0 },
-        "rig.spatial.transform": { "position": [200, -100, 0] },
-        "rig.spatial.anchor": { "point": "bottom-right", "offset": [12, -4] },
-        "rig.geometry.rectangle": { "x": 0, "y": 0, "width": 120, "height": 40 },
-        "rig.paint.fill_stroke": { "fillRgba": [0.9, 0.35, 0.2, 1] }
+        "rig.meta.named": {
+          "name": "Badge"
+        },
+        "rig.spatial.relationship": {
+          "parent": "artboard",
+          "order": 0
+        },
+        "rig.spatial.transform": {
+          "position": [
+            200,
+            -100,
+            0
+          ]
+        },
+        "rig.spatial.anchor": {
+          "point": "bottom-right",
+          "offset": [
+            12,
+            -4
+          ]
+        },
+        "rig.geometry.rectangle": {
+          "x": 0,
+          "y": 0,
+          "width": 120,
+          "height": 40
+        },
+        "rig.paint.fill_stroke": {
+          "fillRgba": [
+            0.9,
+            0.35,
+            0.2,
+            1
+          ]
+        }
       }
     },
     {
       "id": "fixture",
       "components": {
-        "rig.meta.named": { "name": "Bed fixture (3x3x3)" },
-        "rig.spatial.anchor": { "point": "bottom-left", "height": "min" },
-        "rig.spatial.transform": { "position": [0, 0, 0] },
-        "rig.geometry.rectangle": { "x": 0, "y": 0, "width": 40, "height": 40 }
+        "rig.meta.named": {
+          "name": "Bed fixture (3x3x3)"
+        },
+        "rig.spatial.anchor": {
+          "point": "bottom-left",
+          "height": "min"
+        },
+        "rig.spatial.transform": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        "rig.geometry.rectangle": {
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40
+        }
       }
     }
   ]

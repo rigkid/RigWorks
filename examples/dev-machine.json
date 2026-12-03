@@ -1,8 +1,7 @@
 {
-  "rig": "0.23.0",
+  "rig": "2.0.0",
   "document": {
-    "title": "Dev machine - agent smoke on a VM",
-    "defaultUnit": "px"
+    "title": "Dev machine - agent smoke on a VM"
   },
   "entities": [
     {
@@ -16,7 +15,9 @@
           "kind": "vm",
           "provider": "freestyle",
           "base": "node-22",
-          "requiresAuth": ["github"],
+          "requiresAuth": [
+            "github"
+          ],
           "memoryBytes": 4294967296,
           "cpus": 2
         }

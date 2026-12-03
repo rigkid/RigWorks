@@ -19,4 +19,4 @@ The pose is [`rig.spatial.transform`](../spatial/transform.md). Parent it to the
 |-------|------|---------|
 | `kind` | enum | `grip`, `aim` |
 
-Aim looks along local −Z, the same rule as a camera. Grip is the pose a held object copies. A host converts the runtime's grip and aim spaces into these transforms.
+Aim looks along local `+forward` of the root [`rig.spatial.frame`](../spatial/frame.md), the same rule as a camera. Grip is the pose a held object copies. A host converts the runtime's grip and aim spaces into these transforms.

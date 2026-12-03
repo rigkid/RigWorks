@@ -20,7 +20,7 @@
       "items": {
         "$ref": "./_defs.schema.json#/$defs/vec2"
       },
-      "$comment": "Each item is x, z in this space, scene units. Y is the floor."
+      "$comment": "Each item is (right, -forward) on the floor plane perpendicular to up in this space, scene units."
     }
   },
   "required": [

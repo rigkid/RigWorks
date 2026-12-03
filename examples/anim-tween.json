@@ -1,8 +1,7 @@
 {
-  "rig": "0.41.0",
+  "rig": "2.0.0",
   "document": {
-    "title": "Tween and referenced paint",
-    "defaultUnit": "px"
+    "title": "Tween and referenced paint"
   },
   "entities": [
     {
@@ -14,7 +13,18 @@
         },
         "rig.spatial.vertex": {},
         "rig.spatial.transform": {
-          "position": [0, 0, 0]
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        "rig.spatial.frame": {
+          "space": "2d",
+          "unit": "px",
+          "right": "+x",
+          "up": "-y",
+          "frontFace": "cw"
         }
       }
     },
@@ -28,11 +38,33 @@
         "rig.paint.gradient": {
           "kind": "linear",
           "stops": [
-            { "t": 0, "rgba": [0.2, 0.5, 1, 1] },
-            { "t": 1, "rgba": [0.9, 0.95, 1, 1] }
+            {
+              "t": 0,
+              "rgba": [
+                0.2,
+                0.5,
+                1,
+                1
+              ]
+            },
+            {
+              "t": 1,
+              "rgba": [
+                0.9,
+                0.95,
+                1,
+                1
+              ]
+            }
           ],
-          "start": [0, 0],
-          "end": [0, 1]
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            0,
+            1
+          ]
         }
       }
     },
@@ -44,7 +76,9 @@
           "stableId": "swatches"
         },
         "rig.paint.library": {
-          "paints": ["sky-paint"]
+          "paints": [
+            "sky-paint"
+          ]
         }
       }
     },
@@ -56,7 +90,11 @@
           "stableId": "panel"
         },
         "rig.spatial.transform": {
-          "position": [20, 20, 0]
+          "position": [
+            20,
+            20,
+            0
+          ]
         },
         "rig.spatial.relationship": {
           "parent": "world"
@@ -96,9 +134,18 @@
         },
         "rig.anim.curve": {
           "points": [
-            [0, 0],
-            [0.6, 0.85],
-            [1, 1]
+            [
+              0,
+              0
+            ],
+            [
+              0.6,
+              0.85
+            ],
+            [
+              1,
+              1
+            ]
           ],
           "interpolation": "smooth"
         }

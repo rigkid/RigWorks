@@ -1,14 +1,16 @@
 {
-  "rig": "0.39.0",
+  "rig": "2.0.0",
   "document": {
-    "title": "Environment",
-    "defaultUnit": "m"
+    "title": "Environment"
   },
   "entities": [
     {
       "id": "sky",
       "components": {
-        "rig.meta.named": { "name": "sky", "stableId": "sky" },
+        "rig.meta.named": {
+          "name": "sky",
+          "stableId": "sky"
+        },
         "rig.render.environment": {
           "hdri": "sky-hdr"
         }
@@ -17,7 +19,10 @@
     {
       "id": "sky-hdr",
       "components": {
-        "rig.meta.named": { "name": "sky-hdr", "stableId": "sky-hdr" },
+        "rig.meta.named": {
+          "name": "sky-hdr",
+          "stableId": "sky-hdr"
+        },
         "rig.media.asset_ref": {
           "kind": "image",
           "path": "env/sky.hdr"

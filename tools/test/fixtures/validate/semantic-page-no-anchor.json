@@ -1,0 +1,18 @@
+{
+  "rig": "2.0.0",
+  "entities": [
+    {
+      "id": "page-1",
+      "components": {
+        "rig.spatial.frame": {
+          "space": "2d",
+          "unit": "mm",
+          "right": "+x",
+          "up": "-y",
+          "frontFace": "cw"
+        },
+        "rig.layout.page": { "width": 210, "height": 297 }
+      }
+    }
+  ]
+}

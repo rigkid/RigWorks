@@ -1,0 +1,19 @@
+{
+  "rig": "2.0.0",
+  "entities": [
+    {
+      "id": "world",
+      "components": {
+        "rig.spatial.vertex": {},
+        "rig.spatial.frame": {
+          "space": "3d",
+          "unit": "m",
+          "handedness": "right",
+          "up": "+y",
+          "forward": "-y",
+          "frontFace": "ccw"
+        }
+      }
+    }
+  ]
+}

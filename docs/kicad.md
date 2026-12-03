@@ -37,8 +37,7 @@ Do **not** invent `rig.kicad.*` - product names stay out of schema ids. KiCad uu
 
 ## Coordinates
 
-- **Units:** millimetres. Set `document.defaultUnit` to `"mm"`. Lengths are floats in that unit.
-- **Axes:** Rig 2D is +X right, +Y down - the same as KiCad. No flip.
+- **Units and axes:** declare [`rig.spatial.frame`](../schemas/spatial/frame.md) on the board root: `{ "space": "2d", "unit": "mm", "right": "+x", "up": "-y", "frontFace": "cw" }` — the same `+X` right, `+Y` down millimetre frame KiCad uses. No flip.
 - **Angles:** KiCad angles turn counter-clockwise on screen. Rig turns +X toward +Y ([`rig.geometry.arc`](../schemas/geometry/arc.md), a rotation about +Z), which is clockwise on screen. A KiCad angle `a` becomes a rotation of `-a` about +Z, and back.
 - **Footprint children:** KiCad stores footprint drawings in footprint-local coordinates, and Rig does too. KiCad stores pad and footprint-text angles as **board** angles (they include the footprint's rotation). Subtract the footprint angle on import and add it back on export.
 - **Arcs:** KiCad uses start / mid / end points. Rig uses centre, radius, and start / end angles in increasing sweep. Convert on the edge; sweep direction is not meaningful on a board.

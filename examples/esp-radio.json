@@ -1,14 +1,16 @@
 {
-  "rig": "1.3.0",
+  "rig": "2.0.0",
   "document": {
-    "title": "ESP radio - Wi-Fi, ESP-NOW, Bluetooth sink",
-    "defaultUnit": "px"
+    "title": "ESP radio - Wi-Fi, ESP-NOW, Bluetooth sink"
   },
   "entities": [
     {
       "id": "radio",
       "components": {
-        "rig.meta.named": { "name": "Radio", "stableId": "radio" },
+        "rig.meta.named": {
+          "name": "Radio",
+          "stableId": "radio"
+        },
         "rig.io.wifi": {
           "mode": "ap",
           "apSsid": "RigKit",
@@ -20,7 +22,10 @@
     {
       "id": "espnow",
       "components": {
-        "rig.meta.named": { "name": "ESP-NOW", "stableId": "espnow" },
+        "rig.meta.named": {
+          "name": "ESP-NOW",
+          "stableId": "espnow"
+        },
         "rig.io.espnow": {
           "enabled": true,
           "peer": "ff:ff:ff:ff:ff:ff",
@@ -32,8 +37,13 @@
     {
       "id": "bluetooth",
       "components": {
-        "rig.meta.named": { "name": "RigKit Audio", "stableId": "bluetooth" },
-        "rig.io.bluetooth": { "enabled": false }
+        "rig.meta.named": {
+          "name": "RigKit Audio",
+          "stableId": "bluetooth"
+        },
+        "rig.io.bluetooth": {
+          "enabled": false
+        }
       }
     }
   ]

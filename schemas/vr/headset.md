@@ -44,7 +44,7 @@ The selected stereo display. Format when present.
 | `eyeHeight` | int | Optional. Selected render height of one eye, pixels |
 | `blend` | enum | Optional. `opaque`, `additive`, `alpha`. Absent = `opaque` |
 
-`ipdMetres` is a catalog fact in metres, whatever `document.defaultUnit` says. Eye poses are still [`rig.spatial.transform`](../spatial/transform.md) on each [`rig.vr.eye`](eye.md).
+`ipdMetres` is a catalog fact in metres, whatever the root [`rig.spatial.frame`](../spatial/frame.md) `unit` says. Eye poses are still [`rig.spatial.transform`](../spatial/transform.md) on each [`rig.vr.eye`](eye.md).
 
 `blend` `alpha` and `additive` are see-through (passthrough). `opaque` hides the room.
 

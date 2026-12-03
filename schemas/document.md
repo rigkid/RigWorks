@@ -16,21 +16,18 @@ This is the **Contract wire format** (JSON). Field meaning remains POD; vectors 
 | Field | Type | Meaning |
 |-------|------|---------|
 | `rig` | string | Contract version this document targets (`MAJOR.MINOR.PATCH`) |
-| `document` | object | Optional metadata (`title`, `author`, `createdAt`, `modifiedAt`, `defaultUnit`, `colorSpace`, `language`, `timeZone`, `ifcSchema`, `pdfX`, `outputCondition`, `trapped`, `untaggedRgbProfile`, `renderingIntent`, ...) |
+| `document` | object | Optional metadata (`title`, `author`, `createdAt`, `modifiedAt`, `colorSpace`, `language`, `timeZone`, `ifcSchema`, `pdfX`, `outputCondition`, `trapped`, `untaggedRgbProfile`, `renderingIntent`, ...) |
 | `entities` | entity[] | Scene / graph contents. An unparented [`rig.spatial.vertex`](spatial/vertex.md) is a scene; without one, unparented entities are the roots. |
 
-`colorSpace` names the colour space every `rgba` / `rgb` value in the file is expressed in; absent = `srgb`. One key for the whole document - per-component colour spaces do not exist.
+`colorSpace` names the colour space every `rgba` / `rgb` value in the file is expressed in (well-known kebab-case tokens: `srgb`, `linear-srgb`, `display-p3`, `acescg`, `rec2020`, `adobe-rgb`). Absent = untagged (no colour profile declared); hosts that do not color-manage pass channel numbers through as-is, and hosts that must convert untagged RGB values into a color-managed pipeline treat them as `srgb`. One key for the whole document - per-component colour spaces do not exist.
 
-`defaultUnit` is the scene length unit (`"mm"`, `"px"`, `"in"`, ...) for transform, geometry, and stroke. A [`rig.layout.page`](layout/page.md) may override with `unit`. Ratios stay 0-1 - [Measurements](README.md#measurements).
+Scene length units, axis directions, handedness, and front-face winding live on [`rig.spatial.frame`](spatial/frame.md) on each spatial root entity (with optional per-page unit override on [`rig.layout.page`](layout/page.md) `unit`). There is no document-level `defaultUnit` and no silent coordinate default. Ratios stay 0-1 - [Measurements](README.md#measurements).
 
 `language` is a BCP 47 tag (`en`, `en-GB`, `fr`) for the document's text. Hosts pick hyphenation and spelling resources from it - the region subtag matters (`en-GB` and `en-US` hyphenate differently), so a document that knows its region says so. Absent = host default. One key for the whole document - per-run language is a style concern, not envelope metadata.
 
 ## Axes
 
-One convention for the file. A host with another convention converts at the edge - same bargain as `colorSpace`.
-
-- **2D page / geometry:** +X right, +Y down. Rectangle `y` is the top edge.
-- **3D:** right-handed, +Y up. Camera and directional / spot light look along local −Z.
+RigWorks does not hardcode a single 2D or 3D axis convention or length unit. Every spatial root declares its own coordinate frame and length unit via [`rig.spatial.frame`](spatial/frame.md) (`space`, `unit`, `up`, `frontFace`, plus `right` in 2D or `forward` and `handedness` in 3D). A host whose native convention differs converts at the host edge using that frame; when the document already matches the host, round-trips are lossless and human-readable. Non-spatial documents omit `rig.spatial.frame`.
 
 `timeZone` is an IANA id (e.g. `Australia/Sydney`) for wall-clock calendar fields ([`rig.calendar.*`](calendar/weekly.md)). Absent = host local. Do not put NTP hour offsets here - those are a host cache of “now” and break across DST.
 
