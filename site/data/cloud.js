@@ -12,7 +12,7 @@ varying float vRing;
 void main() {
   vec4 clip = uMvp * vec4(aPos, 1.0);
   gl_Position = clip;
-  gl_PointSize = clamp(aSize * uScale / max(clip.w, 0.2), 1.5, 42.0);
+  gl_PointSize = clamp(aSize * uScale / max(clip.w, 0.2), 1.8, 46.0);
   vColor = aColor;
   vAlpha = aAlpha;
   vRing = aRing;
@@ -28,13 +28,13 @@ void main() {
   vec2 p = gl_PointCoord * 2.0 - 1.0;
   float r = length(p);
   if (r > 1.0) discard;
-  float core = smoothstep(0.55, 0.0, r);
-  float ring = smoothstep(0.38, 0.55, r) * smoothstep(1.0, 0.68, r);
-  float body = vRing > 0.5 ? ring : max(core, ring * 0.25);
-  float glow = smoothstep(1.0, 0.2, r);
-  float a = (body * 0.95 + glow * 0.28) * vAlpha;
-  if (a < 0.03) discard;
-  vec3 hot = mix(vColor, vec3(0.82, 0.92, 1.0), body);
+  float core = smoothstep(0.52, 0.05, r);
+  float ring = smoothstep(0.38, 0.54, r) * smoothstep(0.96, 0.68, r);
+  float body = vRing > 0.5 ? ring : max(core, ring * 0.22);
+  float halo = exp(-r * r * 3.8) * 0.34;
+  float a = (body * 0.96 + halo) * vAlpha;
+  if (a < 0.025) discard;
+  vec3 hot = mix(vColor, vec3(0.86, 0.94, 1.0), body * 0.88);
   gl_FragColor = vec4(hot, a);
 }
 `;
@@ -60,8 +60,9 @@ void main() {
 
 /* Data mode. Schemas are nodes in a WebGL graph. A line means one schema
    names another in its prose or a field type. Schemas that share a domain
-   stay together; a mention pulls the two toward each other. Click a node to fly
-   in. The hash is the place: empty or #all, #domain:<slug>, #<schema id>,
+   stay together; a mention pulls the two toward each other. Drag to spin
+   with quaternion trackball inertia, scroll to zoom, click a node to fly in.
+   The hash is the place: empty or #all, #domain:<slug>, #<schema id>,
    #<schema id>/<field>. D3 7 (../vendor/d3.min.js) supplies the domain color.
    Read, the prose site, is the other mode. */
 (function () {
@@ -75,9 +76,23 @@ void main() {
   }
 
   const GOLDEN = Math.PI * (3 - Math.sqrt(5));
-  const FOV = 0.9;
+  const FOV = 0.88;
   const ACCENT = [0.25, 0.65, 1];
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
+
+  // Trackball feel: free screen-space quaternion rotation with exponential coast
+  const SPIN_SENS = coarse ? 0.0046 : 0.0052;
+  const INERTIA_TAU = reduce ? 0.35 : coarse ? 1.0 : 1.35;
+  const VEL_BLEND = 0.65;
+  const VEL_STOP = 0.015;
+  const VEL_MAX = 8.5;
+  const RELEASE_HOLD_MS = 80;
+  const DRIFT_SPEED = reduce ? 0 : coarse ? 0.08 : 0.11;
+  const DRIFT_AXIS = normalize3([0.22, 1.0, 0.14]);
+  const HOME_Q = quatNormalize(
+    quatMul(quatAxisAngle(0, 1, 0, 0.55), quatAxisAngle(1, 0, 0, -0.32))
+  );
 
   let payload;
   try {
@@ -100,6 +115,11 @@ void main() {
   const input = document.getElementById("q");
   const hits = document.getElementById("hits");
   const status = document.getElementById("status");
+  const hint = document.getElementById("cloud-hint");
+  const btnZoomIn = document.getElementById("hud-zoom-in");
+  const btnZoomOut = document.getElementById("hud-zoom-out");
+  const btnSpin = document.getElementById("hud-spin");
+  const btnReset = document.getElementById("hud-reset");
   const labelCtx = labels.getContext("2d");
 
   let width = 1;
@@ -110,22 +130,26 @@ void main() {
   let focus = null;
   let hover = null;
   let dragging = false;
-  let spin = true;
+  let userPaused = false;
+  let driftBlend = 1;
+  let resettingQ = false;
+  let interacted = false;
+  let rafId = 0;
+  let lastFrame = performance.now();
   const lastClick = { t: 0, hash: "" };
+
   const cam = {
-    yaw: 0.55,
-    pitch: 0.32,
+    q: HOME_Q.slice(),
     dist: 800,
     tx: 0,
     ty: 0,
     tz: 0,
-    gyaw: 0.55,
-    gpitch: 0.32,
     gdist: 800,
     gtx: 0,
     gty: 0,
     gtz: 0,
   };
+  const vel = { yaw: 0, pitch: 0 };
 
   const model = layout(payload);
   const allSchemas = model.domains.flatMap((d) => d.schemas);
@@ -137,8 +161,10 @@ void main() {
   }
   for (const schema of allSchemas) {
     schema.degree = neighbors.get(schema).size;
-    schema.size = Math.min(10, 2.6 + Math.sqrt(schema.degree) * 0.9);
+    schema.size = Math.min(10.5, 2.7 + Math.sqrt(schema.degree) * 0.92);
     schema.mass = 1 + Math.sqrt(schema.degree) * 0.85;
+    schema.visDim = 1;
+    schema.visHot = 0;
   }
   focus = model.root;
 
@@ -160,21 +186,61 @@ void main() {
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
   gl.clearColor(11 / 255, 13 / 255, 16 / 255, 1);
 
+  const pointers = new Map();
+  let pinch = null;
   let down = null;
   let pin = null;
   let pinDepth = 1;
   let live = false;
   const hold = { x: 0, y: 0, z: 0 };
+
+  function markInteracted() {
+    if (interacted) return;
+    interacted = true;
+    if (hint) hint.classList.add("is-faded");
+  }
+
   plot.addEventListener("pointerdown", (event) => {
     if (event.button > 2) return;
     if (event.button === 1 || event.button === 2) event.preventDefault();
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    try { plot.setPointerCapture(event.pointerId); }
+    catch (err) { /* synthetic events have nothing to capture */ }
+
+    if (pointers.size === 2) {
+      pinch = pinchSnapshot();
+      down = null;
+      pin = null;
+      dragging = true;
+      vel.yaw = 0;
+      vel.pitch = 0;
+      resettingQ = false;
+      tip.hidden = true;
+      markInteracted();
+      return;
+    }
+    if (pointers.size > 2) return;
+
     const hit = pick(event);
     const grabbed = hit && hit.kind === "schema" ? hit : null;
     const mode = dragMode(event, grabbed);
     if (!mode) return;
-    down = { x: event.clientX, y: event.clientY, moved: false, mode };
+    const now = performance.now();
+    down = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      x: event.clientX,
+      y: event.clientY,
+      lastT: now,
+      moved: false,
+      mode,
+    };
     dragging = true;
-    spin = false;
+    resettingQ = false;
+    vel.yaw = 0;
+    vel.pitch = 0;
+    plot.classList.add("is-dragging");
     if (mode === "pull") {
       pin = grabbed;
       live = true;
@@ -186,59 +252,100 @@ void main() {
       hold.y = grabbed.y;
       hold.z = grabbed.z;
     }
-    try { plot.setPointerCapture(event.pointerId); }
-    catch (err) { /* synthetic events have nothing to capture */ }
   });
+
   plot.addEventListener("pointermove", (event) => {
-    if (down) {
+    if (pointers.has(event.pointerId)) {
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    }
+    if (pointers.size === 2 && pinch) {
+      const next = pinchSnapshot();
+      const dmx = next.mx - pinch.mx;
+      const dmy = next.my - pinch.my;
+      if (dmx || dmy) truckBy(dmx, dmy);
+      if (pinch.dist > 8 && next.dist > 8) {
+        zoomByFactor(pinch.dist / next.dist, next.mx, next.my);
+      }
+      pinch = next;
+      tip.hidden = true;
+      return;
+    }
+
+    if (down && event.pointerId === down.pointerId) {
       const dx = event.clientX - down.x;
       const dy = event.clientY - down.y;
-      if (Math.hypot(dx, dy) > 3 || down.moved) down.moved = true;
+      const total = Math.hypot(event.clientX - down.startX, event.clientY - down.startY);
+      if (total > 3 || down.moved) {
+        down.moved = true;
+        markInteracted();
+      }
+      const now = performance.now();
+      const dt = Math.max((now - down.lastT) / 1000, 1 / 240);
+      down.x = event.clientX;
+      down.y = event.clientY;
+      down.lastT = now;
+
       if (down.moved && down.mode === "pull" && pin) {
         const p = pointerWorld(event, pinDepth);
         hold.x = p.x;
         hold.y = p.y;
         hold.z = p.z;
-        down.x = event.clientX;
-        down.y = event.clientY;
         tip.hidden = true;
         return;
       }
       if (down.moved && down.mode === "truck") {
         truckBy(dx, dy);
-        down.x = event.clientX;
-        down.y = event.clientY;
         tip.hidden = true;
         return;
       }
-      if (down.moved && down.mode === "orbit") {
-        cam.yaw -= dx * 0.005;
-        cam.pitch = clamp(cam.pitch - dy * 0.005, -1.15, 1.15);
-        cam.gyaw = cam.yaw;
-        cam.gpitch = cam.pitch;
-        down.x = event.clientX;
-        down.y = event.clientY;
+      if (down.moved && down.mode === "spin") {
+        const dYaw = dx * SPIN_SENS;
+        const dPitch = dy * SPIN_SENS;
+        spinCamera(dYaw, dPitch);
+        const instYaw = clamp(dYaw / dt, -VEL_MAX, VEL_MAX);
+        const instPitch = clamp(dPitch / dt, -VEL_MAX, VEL_MAX);
+        vel.yaw += (instYaw - vel.yaw) * VEL_BLEND;
+        vel.pitch += (instPitch - vel.pitch) * VEL_BLEND;
+        driftBlend = 0;
         tip.hidden = true;
         return;
       }
-      if (down.moved && down.mode === "tumble") {
-        tumbleBy(dx, dy);
-        down.x = event.clientX;
-        down.y = event.clientY;
-        tip.hidden = true;
-        return;
-      }
+      return;
     }
+
     hover = pick(event);
     placeTip(event, hover);
     plot.classList.toggle("is-hot", !!hover);
   });
-  plot.addEventListener("pointerup", (event) => {
-    const moved = down?.moved;
-    pin = null;
-    dragging = false;
-    down = null;
-    if (moved || event.button) return;
+
+  function endPointer(event, cancelled) {
+    pointers.delete(event.pointerId);
+    if (pointers.size < 2) pinch = null;
+
+    const wasDown = down && event.pointerId === down.pointerId ? down : null;
+    if (wasDown) {
+      if (wasDown.mode === "spin" && wasDown.moved && !cancelled) {
+        if (performance.now() - wasDown.lastT > RELEASE_HOLD_MS) {
+          vel.yaw = 0;
+          vel.pitch = 0;
+        }
+      } else {
+        vel.yaw = 0;
+        vel.pitch = 0;
+      }
+      down = null;
+    }
+    if (pointers.size === 0) {
+      pin = null;
+      dragging = false;
+      plot.classList.remove("is-dragging");
+    }
+    if (plot.hasPointerCapture && plot.hasPointerCapture(event.pointerId)) {
+      try { plot.releasePointerCapture(event.pointerId); }
+      catch (err) { /* already released */ }
+    }
+
+    if (cancelled || !wasDown || wasDown.moved || event.button) return;
     const now = performance.now();
     const hit = pick(event);
     const hash = hit ? hit.hash : "out";
@@ -247,6 +354,13 @@ void main() {
     lastClick.hash = hash;
     if (hit) navigate(hit.hash);
     else if (focus.kind !== "world") navigate(parentOf(focus));
+  }
+
+  plot.addEventListener("pointerup", (event) => endPointer(event, false));
+  plot.addEventListener("pointercancel", (event) => endPointer(event, true));
+  plot.addEventListener("dblclick", (event) => {
+    const hit = pick(event);
+    if (!hit) resetView();
   });
   plot.addEventListener("pointerleave", () => {
     if (dragging) return;
@@ -260,9 +374,32 @@ void main() {
   plot.addEventListener("contextmenu", (event) => event.preventDefault());
   plot.addEventListener("wheel", (event) => {
     event.preventDefault();
-    spin = false;
+    markInteracted();
     zoomAt(event);
   }, { passive: false });
+
+  if (btnZoomIn) {
+    btnZoomIn.addEventListener("click", () => {
+      markInteracted();
+      zoomCenter(0.76);
+    });
+  }
+  if (btnZoomOut) {
+    btnZoomOut.addEventListener("click", () => {
+      markInteracted();
+      zoomCenter(1.32);
+    });
+  }
+  if (btnSpin) {
+    btnSpin.addEventListener("click", () => {
+      userPaused = !userPaused;
+      syncSpinButton();
+    });
+    syncSpinButton();
+  }
+  if (btnReset) {
+    btnReset.addEventListener("click", resetView);
+  }
 
   input.addEventListener("input", onQuery);
   input.addEventListener("focus", onQuery);
@@ -298,18 +435,47 @@ void main() {
       navigate(parentOf(focus));
       return;
     }
+    if ((event.key === "r" || event.key === "R") && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      event.preventDefault();
+      resetView();
+      return;
+    }
+    if (event.key === " " && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      event.preventDefault();
+      userPaused = !userPaused;
+      syncSpinButton();
+      return;
+    }
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
-      spin = false;
-      cam.gyaw += event.key === "ArrowLeft" ? 0.18 : -0.18;
+      markInteracted();
+      resettingQ = false;
+      vel.yaw = clamp(vel.yaw + (event.key === "ArrowLeft" ? -1.4 : 1.4), -VEL_MAX, VEL_MAX);
     } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       event.preventDefault();
-      spin = false;
-      cam.gpitch = clamp(cam.gpitch + (event.key === "ArrowUp" ? 0.12 : -0.12), -1.15, 1.15);
+      markInteracted();
+      resettingQ = false;
+      vel.pitch = clamp(vel.pitch + (event.key === "ArrowUp" ? -1.1 : 1.1), -VEL_MAX, VEL_MAX);
+    } else if (event.key === "+" || event.key === "=") {
+      event.preventDefault();
+      zoomCenter(0.8);
+    } else if (event.key === "-" || event.key === "_") {
+      event.preventDefault();
+      zoomCenter(1.25);
     }
   });
 
   window.addEventListener("hashchange", () => go(false));
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      lastFrame = performance.now();
+      if (booted && !rafId) rafId = requestAnimationFrame(frame);
+    } else if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  });
 
   function onResize() {
     const prevW = width;
@@ -326,10 +492,46 @@ void main() {
     go(true);
     booted = true;
     document.body.classList.add("cloud-ready");
-    requestAnimationFrame(frame);
+    lastFrame = performance.now();
+    rafId = requestAnimationFrame(frame);
   } catch (err) {
     console.error(err);
     document.body.classList.add("cloud-failed");
+  }
+
+  function syncSpinButton() {
+    if (!btnSpin) return;
+    const spinning = !userPaused && !reduce;
+    btnSpin.setAttribute("aria-pressed", String(spinning));
+    btnSpin.setAttribute("title", spinning ? "Pause idle spin (Space)" : "Resume idle spin (Space)");
+    btnSpin.classList.toggle("is-active", spinning);
+  }
+
+  function resetView() {
+    markInteracted();
+    vel.yaw = 0;
+    vel.pitch = 0;
+    resettingQ = true;
+    if (input.value) {
+      input.value = "";
+      onQuery();
+    }
+    if (focus && focus.kind !== "world") {
+      navigate("all");
+    } else {
+      aim(model.root, false);
+    }
+  }
+
+  function pinchSnapshot() {
+    const pts = [...pointers.values()];
+    const a = pts[0];
+    const b = pts[1];
+    return {
+      mx: (a.x + b.x) * 0.5,
+      my: (a.y + b.y) * 0.5,
+      dist: Math.hypot(b.x - a.x, b.y - a.y),
+    };
   }
 
   function layout(data) {
@@ -572,21 +774,37 @@ void main() {
     gl.viewport(0, 0, plot.width, plot.height);
   }
 
-  function eyeOf() {
-    const cp = Math.cos(cam.pitch);
-    return [
-      cam.tx + cam.dist * cp * Math.sin(cam.yaw),
-      cam.ty + cam.dist * Math.sin(cam.pitch),
-      cam.tz + cam.dist * cp * Math.cos(cam.yaw),
+  function cameraBasis() {
+    const r = quatRotate(cam.q, 1, 0, 0);
+    const u = quatRotate(cam.q, 0, 1, 0);
+    const b = quatRotate(cam.q, 0, 0, 1);
+    const eye = [
+      cam.tx + b[0] * cam.dist,
+      cam.ty + b[1] * cam.dist,
+      cam.tz + b[2] * cam.dist,
     ];
+    return {
+      eye,
+      rx: r[0], ry: r[1], rz: r[2],
+      ux: u[0], uy: u[1], uz: u[2],
+      bx: b[0], by: b[1], bz: b[2],
+      fx: -b[0], fy: -b[1], fz: -b[2],
+    };
   }
 
-  function viewProjection() {
-    const eye = eyeOf();
+  function viewProjection(basis) {
+    const b = basis || cameraBasis();
     const view = new Float32Array(16);
     const proj = new Float32Array(16);
     const mvp = new Float32Array(16);
-    lookAt(view, eye, [cam.tx, cam.ty, cam.tz], [0, 1, 0]);
+    const eye = b.eye;
+    view[0] = b.rx; view[1] = b.ux; view[2] = b.bx; view[3] = 0;
+    view[4] = b.ry; view[5] = b.uy; view[6] = b.by; view[7] = 0;
+    view[8] = b.rz; view[9] = b.uz; view[10] = b.bz; view[11] = 0;
+    view[12] = -(b.rx * eye[0] + b.ry * eye[1] + b.rz * eye[2]);
+    view[13] = -(b.ux * eye[0] + b.uy * eye[1] + b.uz * eye[2]);
+    view[14] = -(b.bx * eye[0] + b.by * eye[1] + b.bz * eye[2]);
+    view[15] = 1;
     perspective(proj, FOV, width / height, 0.1, 8000);
     multiply(mvp, proj, view);
     return mvp;
@@ -604,31 +822,8 @@ void main() {
     };
   }
 
-  function fieldSpots(schema) {
-    const eye = eyeOf();
-    let fx = schema.x - eye[0];
-    let fy = schema.y - eye[1];
-    let fz = schema.z - eye[2];
-    const fl = Math.hypot(fx, fy, fz) || 1;
-    fx /= fl;
-    fy /= fl;
-    fz /= fl;
-    let rx = -fz;
-    let ry = 0;
-    let rz = fx;
-    let rl = Math.hypot(rx, ry, rz);
-    if (rl < 1e-4) {
-      rx = 1;
-      ry = 0;
-      rz = 0;
-      rl = 1;
-    }
-    rx /= rl;
-    ry /= rl;
-    rz /= rl;
-    const ux = ry * fz - rz * fy;
-    const uy = rz * fx - rx * fz;
-    const uz = rx * fy - ry * fx;
+  function fieldSpots(schema, basis) {
+    const b = basis || cameraBasis();
     const radius = 18 + Math.sqrt(Math.max(schema.fields.length, 1)) * 5;
     return schema.fields.map((field, i) => {
       const ang = (i / Math.max(schema.fields.length, 1)) * Math.PI * 2 - Math.PI / 2;
@@ -636,9 +831,9 @@ void main() {
       const s = Math.sin(ang) * radius;
       return {
         field,
-        x: schema.x + rx * c + ux * s,
-        y: schema.y + ry * c + uy * s,
-        z: schema.z + rz * c + uz * s,
+        x: schema.x + b.rx * c + b.ux * s,
+        y: schema.y + b.ry * c + b.uy * s,
+        z: schema.z + b.rz * c + b.uz * s,
       };
     });
   }
@@ -663,20 +858,91 @@ void main() {
     return base + (1 - base) * opened;
   }
 
-  function frame() {
+  function spinCamera(dYaw, dPitch) {
+    if (dYaw !== 0) {
+      cam.q = quatMul(cam.q, quatAxisAngle(0, 1, 0, -dYaw));
+    }
+    if (dPitch !== 0) {
+      cam.q = quatMul(cam.q, quatAxisAngle(1, 0, 0, -dPitch));
+    }
+    quatNormalizeInPlace(cam.q);
+  }
+
+  function frame(now) {
+    rafId = 0;
+    const dt = Math.min(Math.max((now - lastFrame) / 1000, 1 / 240), 0.05);
+    lastFrame = now;
+
     relax();
-    const idle = !reduce && !dragging && !query && focus && focus.kind === "world" && spin && !live;
-    if (idle) cam.gyaw += 0.0024;
-    const k = reduce ? 1 : 0.1;
-    cam.tx += (cam.gtx - cam.tx) * k;
-    cam.ty += (cam.gty - cam.ty) * k;
-    cam.tz += (cam.gtz - cam.tz) * k;
-    cam.dist += (cam.gdist - cam.dist) * k;
-    cam.pitch += (cam.gpitch - cam.pitch) * k;
-    cam.yaw = dampAngle(cam.yaw, cam.gyaw, idle ? 1 : k);
-    draw();
-    paintLabels();
-    requestAnimationFrame(frame);
+
+    // Rotational coast (exponential decay, matching tactile trackball feel)
+    const activeSpin = down && down.mode === "spin";
+    if (!activeSpin) {
+      const speed = Math.hypot(vel.yaw, vel.pitch);
+      if (speed > VEL_STOP) {
+        spinCamera(vel.yaw * dt, vel.pitch * dt);
+        const decay = Math.exp(-dt / INERTIA_TAU);
+        vel.yaw *= decay;
+        vel.pitch *= decay;
+      } else {
+        vel.yaw = 0;
+        vel.pitch = 0;
+      }
+    }
+
+    // Smooth orientation reset when R / Reset / double-click is triggered
+    if (resettingQ && !dragging) {
+      const kq = reduce ? 1 : 1 - Math.exp(-dt * 8.5);
+      cam.q = quatSlerp(cam.q, HOME_Q, kq);
+      const dot = Math.abs(
+        cam.q[0] * HOME_Q[0] + cam.q[1] * HOME_Q[1] + cam.q[2] * HOME_Q[2] + cam.q[3] * HOME_Q[3]
+      );
+      if (dot > 0.9999) {
+        cam.q = HOME_Q.slice();
+        resettingQ = false;
+      }
+    }
+
+    // Gentle ambient drift in world view once fling settles
+    const canDrift = DRIFT_SPEED > 0 && !userPaused && !dragging && !query
+      && !live && !resettingQ && focus && focus.kind === "world"
+      && Math.hypot(vel.yaw, vel.pitch) < 0.35;
+    const targetDrift = canDrift ? 1 : 0;
+    driftBlend += (targetDrift - driftBlend) * (1 - Math.exp(-dt * (canDrift ? 1.4 : 8)));
+    if (driftBlend > 0.002) {
+      const dq = quatAxisAngle(
+        DRIFT_AXIS[0], DRIFT_AXIS[1], DRIFT_AXIS[2],
+        -DRIFT_SPEED * driftBlend * dt
+      );
+      cam.q = quatNormalize(quatMul(cam.q, dq));
+    }
+
+    // Frame-rate independent camera translation & zoom damping
+    const kCam = reduce ? 1 : 1 - Math.exp(-dt * 10.5);
+    cam.tx += (cam.gtx - cam.tx) * kCam;
+    cam.ty += (cam.gty - cam.ty) * kCam;
+    cam.tz += (cam.gtz - cam.tz) * kCam;
+    cam.dist += (cam.gdist - cam.dist) * kCam;
+
+    // Smooth per-node dim & hover transitions
+    const kFade = reduce ? 1 : 1 - Math.exp(-dt * 11);
+    const open = focusedSchema(focus);
+    const hoverSchema = hover && (hover.kind === "field" ? hover.schema : hover.kind === "schema" ? hover : null);
+    for (const schema of allSchemas) {
+      const td = dimOf(schema);
+      schema.visDim += (td - schema.visDim) * kFade;
+      const th = (hoverSchema === schema || (open && schema === open)) ? 1 : 0;
+      schema.visHot += (th - schema.visHot) * kFade;
+    }
+
+    const basis = cameraBasis();
+    const mvp = viewProjection(basis);
+    draw(basis, mvp);
+    paintLabels(basis, mvp);
+
+    if (document.visibilityState === "visible") {
+      rafId = requestAnimationFrame(frame);
+    }
   }
 
   /** Near-camera side of the cloud stays bright; far side falls toward the
@@ -699,24 +965,22 @@ void main() {
     ];
   }
 
-  function draw() {
-    const mvp = viewProjection();
-    const eye = eyeOf();
+  function draw(basis, mvp) {
+    const eye = basis.eye;
     const open = focusedSchema(focus);
     const close = 1 - reveal();
-    const spots = open && open.fields.length && close > 0.35 ? fieldSpots(open) : [];
+    const spots = open && open.fields.length && close > 0.35 ? fieldSpots(open, basis) : [];
     const hoverSchema = hover && (hover.kind === "field" ? hover.schema : hover.kind === "schema" ? hover : null);
 
     const lines = [];
     for (const link of model.links) {
       const hot = hoverSchema && (link.a === hoverSchema || link.b === hoverSchema);
-      const shown = focusedSchema(focus);
-      const incident = shown && (link.a === shown || link.b === shown);
+      const incident = open && (link.a === open || link.b === open);
       const depth = Math.sqrt(depthOf(link.a, eye) * depthOf(link.b, eye));
-      let alpha = link.same ? 0.55 : 0.7;
-      alpha *= Math.sqrt(dimOf(link.a) * dimOf(link.b)) * (0.42 + 0.58 * depth);
-      if (hot || (incident && close > 0.15)) alpha = Math.max(alpha, hot ? 0.95 : 0.55 + 0.4 * close);
-      else if ((hoverSchema || shown) && close > 0) alpha *= 1 - 0.72 * close;
+      let alpha = link.same ? 0.54 : 0.68;
+      alpha *= Math.sqrt(link.a.visDim * link.b.visDim) * (0.42 + 0.58 * depth);
+      if (hot || (incident && close > 0.15)) alpha = Math.max(alpha, hot ? 0.94 : 0.55 + 0.4 * close);
+      else if ((hoverSchema || open) && close > 0) alpha *= 1 - 0.72 * close;
       if (alpha < 0.012) continue;
       let rgb = hot || incident
         ? lift(ACCENT, 0.35)
@@ -734,18 +998,29 @@ void main() {
 
     const points = [];
     for (const schema of allSchemas) {
-      const hot = hoverSchema === schema || (open && schema === open);
+      const h = schema.visHot;
       const depth = depthOf(schema, eye);
-      let alpha = Math.min(1, dimOf(schema) * (schema.maturity === "draft" ? 0.72 : 1) * (hot ? 1 : 0.92));
-      if (!hot) alpha *= 0.38 + 0.62 * depth;
+      const depthFade = (0.38 + 0.62 * depth) * (1 - h) + h;
+      const alpha = Math.min(
+        1,
+        schema.visDim * (schema.maturity === "draft" ? 0.72 : 1) * (0.92 + 0.08 * h) * depthFade
+      );
       if (alpha < 0.02) continue;
-      const size = schema.size * (hot ? 1.45 : 1) * (hot ? 1 : 0.82 + 0.18 * depth);
-      const rgb = hot ? schema.domain.rgb : depthTint(schema.domain.rgb, depth);
+      const size = schema.size * (1 + 0.48 * h) * ((0.82 + 0.18 * depth) * (1 - h) + h);
+      const faded = depthTint(schema.domain.rgb, depth);
+      const rgb = [
+        faded[0] + (schema.domain.rgb[0] - faded[0]) * h,
+        faded[1] + (schema.domain.rgb[1] - faded[1]) * h,
+        faded[2] + (schema.domain.rgb[2] - faded[2]) * h,
+      ];
       pushPoint(points, schema, rgb, size, alpha, schema.maturity === "experimental" ? 1 : 0);
+      if (h > 0.08) {
+        pushPoint(points, schema, lift(schema.domain.rgb, 0.45), size * 1.55, 0.55 * h, 1);
+      }
     }
     for (const spot of spots) {
       const hot = hover === spot.field || focus === spot.field;
-      pushPoint(points, spot, open.domain.rgb, hot ? 4.4 : 3.1, hot ? 1 : 0.85, 0);
+      pushPoint(points, spot, open.domain.rgb, hot ? 4.6 : 3.2, hot ? 1 : 0.86, 0);
     }
 
     gl.viewport(0, 0, plot.width, plot.height);
@@ -797,11 +1072,10 @@ void main() {
     gl.vertexAttribPointer(loc, size, gl.FLOAT, false, stride * 4, offset * 4);
   }
 
-  function paintLabels() {
+  function paintLabels(basis, mvp) {
     const ctx = labelCtx;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    const mvp = viewProjection();
     const mono = monoFont();
     ctx.font = `400 12px ${mono}`;
     ctx.textAlign = "center";
@@ -832,13 +1106,16 @@ void main() {
     const pushSchema = (schema, priority) => {
       const p = project(mvp, schema.x, schema.y, schema.z);
       if (!p) return;
-      // Light (low-degree) nodes stay visible — just quieter fill.
-      const tone = schema.degree <= 1 ? "light" : schema.degree <= 3 ? "mid" : "heavy";
+      const tone = schema === hoverSchema || schema === open
+        ? "hot"
+        : schema.degree <= 1 ? "light"
+        : schema.degree <= 3 ? "mid"
+        : "heavy";
       queue.push({
         text: schema.leaf,
         x: p.x,
         y: p.y - 11,
-        font: 11,
+        font: tone === "hot" ? 11.5 : 11,
         priority,
         tone,
       });
@@ -850,7 +1127,7 @@ void main() {
       }
     } else if (tight) {
       pushSchema(open, 6);
-      for (const spot of fieldSpots(open)) {
+      for (const spot of fieldSpots(open, basis)) {
         const p = project(mvp, spot.x, spot.y, spot.z);
         if (!p) continue;
         queue.push({
@@ -882,16 +1159,17 @@ void main() {
   function stamp(ctx, placed, item, mono) {
     const { text, x, y, font, tone } = item;
     if (x < -20 || y < -12 || x > width + 20 || y > height + 12) return;
-    ctx.font = `400 ${font}px ${mono}`;
+    ctx.font = `${tone === "hot" ? 500 : 400} ${font}px ${mono}`;
     const w = ctx.measureText(text).width;
     const box = { x: x - w / 2 - 3, y: y - font / 2 - 2, w: w + 6, h: font + 4 };
     if (placed.some((p) => overlaps(p, box))) return;
     placed.push(box);
     ctx.strokeStyle = "#0b0d10";
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2.6;
     ctx.strokeText(text, x, y);
     ctx.fillStyle =
-      tone === "light" ? "#8d97a8"
+      tone === "hot" ? "#f0f6ff"
+      : tone === "light" ? "#8d97a8"
       : tone === "mid" ? "#b4becc"
       : tone === "field" ? "#a8b4c4"
       : "#d5deea";
@@ -899,7 +1177,6 @@ void main() {
   }
 
   function degreeFloor() {
-    // Keep light nodes labeled once you are not fully zoomed out.
     const d = cam.dist / (model.worldDist || 1);
     if (d > 0.92) return 1;
     return 0;
@@ -918,12 +1195,13 @@ void main() {
     const rect = plot.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
-    const mvp = viewProjection();
+    const basis = cameraBasis();
+    const mvp = viewProjection(basis);
     let best = null;
     let bestD = Infinity;
     const open = focusedSchema(focus);
     if (open) {
-      for (const spot of fieldSpots(open)) {
+      for (const spot of fieldSpots(open, basis)) {
         const p = project(mvp, spot.x, spot.y, spot.z);
         if (!p) continue;
         const d = Math.hypot(p.x - x, p.y - y);
@@ -970,77 +1248,21 @@ void main() {
     const left = event.button === 0;
     if (event.button === 2) return "truck";
     if (mid && (event.shiftKey || event.altKey)) return "truck";
-    if (mid || (left && event.altKey)) return "orbit";
     if (left && event.shiftKey) return "truck";
     if (left && (event.ctrlKey || event.metaKey) && grabbed) return "pull";
-    if (left) return "tumble";
+    if (left || mid) return "spin";
     return "";
   }
 
-  function tumbleBy(dx, dy) {
-    const dYaw = dx * 0.005;
-    const dPitch = dy * 0.005;
-    let cx = 0;
-    let cy0 = 0;
-    let cz = 0;
-    for (const node of allSchemas) {
-      cx += node.hx;
-      cy0 += node.hy;
-      cz += node.hz;
-    }
-    const n = allSchemas.length || 1;
-    cx /= n;
-    cy0 /= n;
-    cz /= n;
-    const yawCos = Math.cos(dYaw);
-    const yawSin = Math.sin(dYaw);
-    const pitchCos = Math.cos(dPitch);
-    const pitchSin = Math.sin(dPitch);
-    const rx = Math.cos(cam.yaw);
-    const rz = -Math.sin(cam.yaw);
-    const spin = (x, y, z) => {
-      const x0 = x - cx;
-      const y0 = y - cy0;
-      const z0 = z - cz;
-      const x1 = x0 * yawCos + z0 * yawSin;
-      const y1 = y0;
-      const z1 = -x0 * yawSin + z0 * yawCos;
-      const dot = rx * x1 + rz * z1;
-      const crossX = -rz * y1;
-      const crossY = rz * x1 - rx * z1;
-      const crossZ = rx * y1;
-      return [
-        cx + x1 * pitchCos + crossX * pitchSin + rx * dot * (1 - pitchCos),
-        cy0 + y1 * pitchCos + crossY * pitchSin,
-        cz + z1 * pitchCos + crossZ * pitchSin + rz * dot * (1 - pitchCos),
-      ];
-    };
-    for (const node of allSchemas) {
-      const p = spin(node.x, node.y, node.z);
-      node.x = p[0];
-      node.y = p[1];
-      node.z = p[2];
-      const h = spin(node.hx, node.hy, node.hz);
-      node.hx = h[0];
-      node.hy = h[1];
-      node.hz = h[2];
-      node.vx = 0;
-      node.vy = 0;
-      node.vz = 0;
-    }
-  }
-
   function truckBy(dx, dy) {
-    const cp = Math.cos(cam.pitch);
-    const sp = Math.sin(cam.pitch);
-    const sy = Math.sin(cam.yaw);
-    const cy = Math.cos(cam.yaw);
-    const right = [cy, 0, -sy];
-    const up = [-sy * sp, cp, -cy * sp];
+    const b = cameraBasis();
     const scale = (2 * cam.dist * Math.tan(FOV / 2)) / height;
-    cam.tx = cam.gtx = cam.tx + (-dx * right[0] + dy * up[0]) * scale;
-    cam.ty = cam.gty = cam.ty + (-dx * right[1] + dy * up[1]) * scale;
-    cam.tz = cam.gtz = cam.tz + (-dx * right[2] + dy * up[2]) * scale;
+    const mx = (-dx * b.rx + dy * b.ux) * scale;
+    const my = (-dx * b.ry + dy * b.uy) * scale;
+    const mz = (-dx * b.rz + dy * b.uz) * scale;
+    cam.tx = cam.gtx = cam.tx + mx;
+    cam.ty = cam.gty = cam.ty + my;
+    cam.tz = cam.gtz = cam.tz + mz;
   }
 
   function lift(rgb, t) {
@@ -1055,34 +1277,6 @@ void main() {
     if (schema.mass >= 4.5) return "heavy";
     if (schema.mass >= 2.6) return "medium";
     return "light";
-  }
-
-  function cameraBasis() {
-    const eye = eyeOf();
-    let fx = cam.tx - eye[0];
-    let fy = cam.ty - eye[1];
-    let fz = cam.tz - eye[2];
-    const fl = Math.hypot(fx, fy, fz) || 1;
-    fx /= fl;
-    fy /= fl;
-    fz /= fl;
-    let rx = -fz;
-    let ry = 0;
-    let rz = fx;
-    let rl = Math.hypot(rx, ry, rz);
-    if (rl < 1e-4) {
-      rx = 1;
-      ry = 0;
-      rz = 0;
-      rl = 1;
-    }
-    rx /= rl;
-    ry /= rl;
-    rz /= rl;
-    const ux = ry * fz - rz * fy;
-    const uy = rz * fx - rx * fz;
-    const uz = rx * fy - ry * fx;
-    return { eye, fx, fy, fz, rx, ry, rz, ux, uy, uz };
   }
 
   function pointerWorld(event, depth) {
@@ -1106,30 +1300,37 @@ void main() {
     return { x: schema.hx, y: schema.hy, z: schema.hz };
   }
 
+  function zoomCenter(factor) {
+    const rect = plot.getBoundingClientRect();
+    zoomByFactor(factor, rect.left + width * 0.5, rect.top + height * 0.5);
+  }
+
   function zoomAt(event) {
     let dy = event.deltaY;
     if (event.deltaMode === 1) dy *= 16;
     else if (event.deltaMode === 2) dy *= height;
     const factor = Math.exp(dy * 0.00115);
+    zoomByFactor(factor, event.clientX, event.clientY);
+  }
+
+  function zoomByFactor(factor, clientX, clientY) {
     const rect = plot.getBoundingClientRect();
-    const nx = ((event.clientX - rect.left) / width) * 2 - 1;
-    const ny = 1 - ((event.clientY - rect.top) / height) * 2;
+    const nx = ((clientX - rect.left) / width) * 2 - 1;
+    const ny = 1 - ((clientY - rect.top) / height) * 2;
     const b = cameraBasis();
-    const halfH = cam.dist * Math.tan(FOV / 2);
+    const baseDist = cam.gdist;
+    const halfH = baseDist * Math.tan(FOV / 2);
     const halfW = halfH * (width / height);
-    const px = cam.tx + b.rx * nx * halfW + b.ux * ny * halfH;
-    const py = cam.ty + b.ry * nx * halfW + b.uy * ny * halfH;
-    const pz = cam.tz + b.rz * nx * halfW + b.uz * ny * halfH;
+    const px = cam.gtx + b.rx * nx * halfW + b.ux * ny * halfH;
+    const py = cam.gty + b.ry * nx * halfW + b.uy * ny * halfH;
+    const pz = cam.gtz + b.rz * nx * halfW + b.uz * ny * halfH;
     const home = model.worldDist * 0.52;
-    const dist = clamp(cam.dist * factor, 22, model.worldDist * 2.2);
+    const dist = clamp(baseDist * factor, 22, model.worldDist * 2.2);
     const halfH2 = dist * Math.tan(FOV / 2);
     const halfW2 = halfH2 * (width / height);
     let tx = px - (b.rx * nx * halfW2 + b.ux * ny * halfH2);
     let ty = py - (b.ry * nx * halfW2 + b.uy * ny * halfH2);
     let tz = pz - (b.rz * nx * halfW2 + b.uz * ny * halfH2);
-    // Wide zoom used to snap the look-at back onto the focused schema, so
-    // the far side of the cloud stayed off-screen. Hand framing back to the
-    // world origin as distance leaves the close orbit.
     let rest = focusAnchor();
     if (focus && focus.kind !== "world") {
       const leaveStart = focus.kind === "domain" ? home * 0.65 : 120;
@@ -1144,10 +1345,10 @@ void main() {
     tx += (rest.x - tx) * wide;
     ty += (rest.y - ty) * wide;
     tz += (rest.z - tz) * wide;
-    cam.tx = cam.gtx = tx;
-    cam.ty = cam.gty = ty;
-    cam.tz = cam.gtz = tz;
-    cam.dist = cam.gdist = dist;
+    cam.gtx = tx;
+    cam.gty = ty;
+    cam.gtz = tz;
+    cam.gdist = dist;
   }
 
   function relax() {
@@ -1212,14 +1413,12 @@ void main() {
   function aim(node, immediate) {
     let goal;
     if (!node || node.kind === "world") {
-      // Start / Escape inside the framing distance so the mesh has presence
-      // instead of sitting as a distant ball.
       goal = { x: 0, y: 0, z: 0, dist: model.worldDist * 0.52 };
-      if (!dragging) spin = !query;
     } else if (node.kind === "domain") {
       const c = centroid(node.schemas);
       goal = { x: c.x, y: c.y, z: c.z, dist: Math.max(96, fitDist(node.schemas)) };
-      spin = false;
+      vel.yaw = 0;
+      vel.pitch = 0;
     } else {
       const schema = node.kind === "field" ? node.schema : node;
       goal = {
@@ -1228,7 +1427,8 @@ void main() {
         z: schema.hz,
         dist: node.kind === "field" ? 54 : 96,
       };
-      spin = false;
+      vel.yaw = 0;
+      vel.pitch = 0;
     }
     cam.gtx = goal.x;
     cam.gty = goal.y;
@@ -1239,16 +1439,7 @@ void main() {
       cam.ty = cam.gty;
       cam.tz = cam.gtz;
       cam.dist = cam.gdist;
-      cam.yaw = cam.gyaw;
-      cam.pitch = cam.gpitch;
     }
-  }
-
-  function dampAngle(cur, goal, k) {
-    let d = goal - cur;
-    while (d > Math.PI) d -= Math.PI * 2;
-    while (d < -Math.PI) d += Math.PI * 2;
-    return cur + d * k;
   }
 
   function go(immediate) {
@@ -1367,7 +1558,7 @@ void main() {
     }));
     card.append(el("p", {
       class: "card-quiet",
-      text: "Drag to rotate the whole mesh. Shift-drag or right-drag trucks, as do Shift-middle and Alt-middle. Ctrl-drag a node to pull it; heavier nodes spring back harder. Scroll zooms toward the cursor. Escape steps back out.",
+      text: "Drag to spin with inertia. Scroll to zoom. Right-drag or Shift-drag to pan. Ctrl-drag a node to pull it. Press R to reset or Escape to step back.",
     }));
     card.append(el("p", {
       class: "card-meta",
@@ -1580,10 +1771,7 @@ void main() {
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
       throw new Error(gl.getProgramInfoLog(prog) || "shader link");
     }
-    const loc = (name) => {
-      const at = gl.getAttribLocation(prog, name);
-      return at;
-    };
+    const loc = (name) => gl.getAttribLocation(prog, name);
     return {
       prog,
       mvp: gl.getUniformLocation(prog, "uMvp"),
@@ -1606,46 +1794,80 @@ void main() {
     return sh;
   }
 
-  function lookAt(out, eye, center, up) {
-    let z0 = eye[0] - center[0];
-    let z1 = eye[1] - center[1];
-    let z2 = eye[2] - center[2];
-    let len = Math.hypot(z0, z1, z2) || 1;
-    z0 /= len;
-    z1 /= len;
-    z2 /= len;
-    let x0 = up[1] * z2 - up[2] * z1;
-    let x1 = up[2] * z0 - up[0] * z2;
-    let x2 = up[0] * z1 - up[1] * z0;
-    len = Math.hypot(x0, x1, x2);
-    if (!len) {
-      x0 = 0;
-      x1 = 0;
-      x2 = 0;
-    } else {
-      x0 /= len;
-      x1 /= len;
-      x2 /= len;
+  /* ---------- quaternion & matrix math ---------- */
+
+  function normalize3(v) {
+    const l = Math.hypot(v[0], v[1], v[2]) || 1;
+    return [v[0] / l, v[1] / l, v[2] / l];
+  }
+
+  function quatAxisAngle(ax, ay, az, rad) {
+    const h = rad * 0.5;
+    const s = Math.sin(h);
+    return [ax * s, ay * s, az * s, Math.cos(h)];
+  }
+
+  function quatMul(a, b) {
+    const ax = a[0], ay = a[1], az = a[2], aw = a[3];
+    const bx = b[0], by = b[1], bz = b[2], bw = b[3];
+    return [
+      aw * bx + ax * bw + ay * bz - az * by,
+      aw * by - ax * bz + ay * bw + az * bx,
+      aw * bz + ax * by - ay * bx + az * bw,
+      aw * bw - ax * bx - ay * by - az * bz,
+    ];
+  }
+
+  function quatNormalize(q) {
+    const l = Math.hypot(q[0], q[1], q[2], q[3]) || 1;
+    return [q[0] / l, q[1] / l, q[2] / l, q[3] / l];
+  }
+
+  function quatNormalizeInPlace(q) {
+    const l = Math.hypot(q[0], q[1], q[2], q[3]) || 1;
+    q[0] /= l;
+    q[1] /= l;
+    q[2] /= l;
+    q[3] /= l;
+  }
+
+  function quatRotate(q, vx, vy, vz) {
+    const qx = q[0], qy = q[1], qz = q[2], qw = q[3];
+    const tx = 2 * (qy * vz - qz * vy);
+    const ty = 2 * (qz * vx - qx * vz);
+    const tz = 2 * (qx * vy - qy * vx);
+    return [
+      vx + qw * tx + (qy * tz - qz * ty),
+      vy + qw * ty + (qz * tx - qx * tz),
+      vz + qw * tz + (qx * ty - qy * tx),
+    ];
+  }
+
+  function quatSlerp(a, b, t) {
+    let bx = b[0], by = b[1], bz = b[2], bw = b[3];
+    let dot = a[0] * bx + a[1] * by + a[2] * bz + a[3] * bw;
+    if (dot < 0) {
+      dot = -dot;
+      bx = -bx; by = -by; bz = -bz; bw = -bw;
     }
-    const y0 = z1 * x2 - z2 * x1;
-    const y1 = z2 * x0 - z0 * x2;
-    const y2 = z0 * x1 - z1 * x0;
-    out[0] = x0;
-    out[1] = y0;
-    out[2] = z0;
-    out[3] = 0;
-    out[4] = x1;
-    out[5] = y1;
-    out[6] = z1;
-    out[7] = 0;
-    out[8] = x2;
-    out[9] = y2;
-    out[10] = z2;
-    out[11] = 0;
-    out[12] = -(x0 * eye[0] + x1 * eye[1] + x2 * eye[2]);
-    out[13] = -(y0 * eye[0] + y1 * eye[1] + y2 * eye[2]);
-    out[14] = -(z0 * eye[0] + z1 * eye[1] + z2 * eye[2]);
-    out[15] = 1;
+    if (dot > 0.9995) {
+      return quatNormalize([
+        a[0] + (bx - a[0]) * t,
+        a[1] + (by - a[1]) * t,
+        a[2] + (bz - a[2]) * t,
+        a[3] + (bw - a[3]) * t,
+      ]);
+    }
+    const theta0 = Math.acos(clamp(dot, -1, 1));
+    const sin0 = Math.sin(theta0);
+    const s0 = Math.sin((1 - t) * theta0) / sin0;
+    const s1 = Math.sin(t * theta0) / sin0;
+    return [
+      a[0] * s0 + bx * s1,
+      a[1] * s0 + by * s1,
+      a[2] * s0 + bz * s1,
+      a[3] * s0 + bw * s1,
+    ];
   }
 
   function perspective(out, fovy, aspect, near, far) {

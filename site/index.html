@@ -23,7 +23,7 @@
   <nav>
     <a class="wordmark" href="index.html">RigWorks</a>
     <span class="nav-links nav-desktop">
-      <span class="modes" role="group" aria-label="Mode"><span class="here" aria-current="page">Read</span><a href="data/index.html">Data</a></span>
+      <a href="data/index.html">Data</a>
       <a href="schemas/index.html">Schemas</a>
       <a href="docs/index.html">Docs</a>
       <a href="examples/index.html">Examples</a>
@@ -33,7 +33,7 @@
     <details class="nav-menu">
       <summary aria-label="Menu">Menu</summary>
       <span class="nav-links">
-        <span class="modes" role="group" aria-label="Mode"><span class="here" aria-current="page">Read</span><a href="data/index.html">Data</a></span>
+        <a href="data/index.html">Data</a>
         <a href="schemas/index.html">Schemas</a>
         <a href="docs/index.html">Docs</a>
         <a href="examples/index.html">Examples</a>
@@ -49,12 +49,13 @@
     <div class="hero-copy">
       <h1>A shared grammar for apps and&nbsp;agents.</h1>
       <p class="lede">
-        One skill, one grammar, one validator — no install.
+        Plain JSON entities and schemas you never link. Author once — open the same
+        <code>.rig</code> file in a browser player, a desktop or Raspberry Pi host, or your own code.
       </p>
 
       <p class="cta">
         <a class="btn primary" href="examples/index.html">Explore the examples</a>
-        <a class="btn ghost-btn" href="docs/design-philosophy/index.html">Design philosophy</a>
+        <a class="btn ghost-btn" href="data/index.html">3D schema graph</a>
       </p>
 
       <p class="badge-note">Plain JSON — Ship what you support.</p>
@@ -66,18 +67,76 @@
       </p>
     </div>
 
-    <aside class="agent-box" aria-label="Prompt for AI agents">
-      <p class="agent-kicker">Give this to your agent</p>
-<pre class="agent-prompt" id="agent-prompt">Read https://rig.works/llms.txt
-Load the skill at https://rig.works/for-ai/
-Make a Rig document that: [what you want]
-Validate until it passes.</pre>
+    <aside class="agent-box" aria-label="Prompts for AI agents">
+      <div class="agent-head">
+        <p class="agent-kicker">Use with your agent</p>
+        <div class="agent-tabs" role="tablist" aria-label="Workflow">
+          <button type="button" role="tab" aria-selected="true" data-mode="play" class="is-on">Play a scene</button>
+          <button type="button" role="tab" aria-selected="false" data-mode="rigkit">Build on RigKit</button>
+          <button type="button" role="tab" aria-selected="false" data-mode="app">In my app</button>
+        </div>
+      </div>
+<pre class="agent-prompt" id="agent-prompt">Read https://rig.works/llms.txt and https://rig.works/for-ai/
+Write a valid .rig JSON file for: [an animated scene, synth, or panel]
+Use published rig.* schemas only so I can drop it into https://player.rig.works/</pre>
       <button type="button" class="btn agent-copy" id="copy-agent-prompt">Copy the prompt</button>
+      <p class="agent-note" id="agent-note">
+        Drop the file into <a href="https://player.rig.works/">RigPlayer</a> (plays) or
+        <a href="https://viewer.rig.works/">RigViewer</a> (presents) — nothing to install.
+      </p>
     </aside>
   </div>
 </header>
 
 <main id="main">
+
+<section class="hosts-section" aria-label="Where Rig runs">
+  <h2>One file. Already runs.</h2>
+  <p class="section-lede">
+    RigWorks ships no runtime — only the agreed schema ids. Write a <code>.rig</code>
+    document once and open it across independent hosts without converters:
+  </p>
+  <div class="grid two hosts">
+    <div class="card host-card">
+      <p class="host-kicker">Plays · Browser</p>
+      <h3><a href="https://player.rig.works/">RigPlayer</a></h3>
+      <p>Drop a <code>.rig</code> file, press play, remix it, and share a link — transport, animation, and audio live in the browser.</p>
+      <p class="host-links">
+        <a href="https://player.rig.works/">Open RigPlayer</a>
+        <a href="https://player.rig.works/?src=https%3A%2F%2Frig.works%2Fexamples%2Fminimal-scene.json">Play minimal-scene</a>
+      </p>
+    </div>
+
+    <div class="card host-card">
+      <p class="host-kicker">Presents · Browser</p>
+      <h3><a href="https://viewer.rig.works/">RigViewer</a></h3>
+      <p>Drop a <code>.rig</code> or <code>.json</code> document to inspect still geometry, layout, and entities with zero install.</p>
+      <p class="host-links">
+        <a href="https://viewer.rig.works/">Open RigViewer</a>
+      </p>
+    </div>
+
+    <div class="card host-card accent">
+      <p class="host-kicker">Builds hosts · Desktop &amp; Raspberry Pi</p>
+      <h3><a href="https://github.com/rigkid/RigKit">RigKit</a></h3>
+      <p>The C++20 reference host (SUDE + ECS, modular packs, optional UI). Build native tools and live shows that read and write the exact same documents.</p>
+      <p class="host-links">
+        <a href="https://github.com/rigkid/RigKit">RigKit on GitHub</a>
+      </p>
+    </div>
+
+    <div class="card host-card">
+      <p class="host-kicker">Any stack · Nothing to link</p>
+      <h3>Your own app or script</h3>
+      <p>Emit or parse plain JSON from Python, TypeScript, Rust, C++, or Blender — plus MCP tools for agents and VS Code autocomplete.</p>
+      <p class="host-links">
+        <a href="for-ai/index.html">For AI &amp; MCP</a>
+        <a href="schemas/catalog.json">Editor catalog</a>
+        <a href="docs/design-philosophy/index.html">Design philosophy</a>
+      </p>
+    </div>
+  </div>
+</section>
 
 <section class="pain-solve" aria-label="Three pains and three solutions">
   <p class="pain-lede">
@@ -116,7 +175,7 @@ Validate until it passes.</pre>
       </div>
       <div class="pair-solve">
         <h3>Agreement saves tokens</h3>
-        <p>Load the skill, emit the document, validate. The next session already accepts it — no private dialect to relearn.</p>
+        <p>Load the skill, emit the document, validate. The next session — and every Rig host — already accepts it.</p>
       </div>
     </li>
   </ol>
@@ -127,7 +186,8 @@ Validate until it passes.</pre>
   <p>
     From <a href="examples/minimal-scene/index.html"><code>minimal-scene.json</code></a>.
     Any program that knows <code>rig.geometry.rectangle</code> can draw it —
-    this is the same document, drawn by the in-repo SVG fulfillment:
+    here drawn by the in-repo SVG fulfillment, or
+    <a href="https://player.rig.works/?src=https%3A%2F%2Frig.works%2Fexamples%2Fminimal-scene.json">open it live in RigPlayer</a>:
   </p>
   <figure class="scene">
     <img src="scene.svg" alt="Minimal Rig scene drawn from examples/minimal-scene.json" width="900" height="356" />
@@ -148,6 +208,9 @@ Validate until it passes.</pre>
   <p class="wordmark">RigWorks</p>
   <p>
     <a href="https://github.com/rigkid/RigWorks">Repository</a> ·
+    <a href="https://github.com/rigkid/RigKit">RigKit</a> ·
+    <a href="https://player.rig.works/">RigPlayer</a> ·
+    <a href="https://viewer.rig.works/">RigViewer</a> ·
     <a href="https://github.com/sponsors/GitBruno">Sponsor</a> ·
     <a href="docs/terms/index.html">Terms</a> ·
     <a href="docs/versioning/index.html">Versioning</a> ·
@@ -158,9 +221,54 @@ Validate until it passes.</pre>
 
 <script>
 (function () {
+  var MODES = {
+    play: {
+      prompt: [
+        "Read https://rig.works/llms.txt and https://rig.works/for-ai/",
+        "Write a valid .rig JSON file for: [an animated scene, synth, or panel]",
+        "Use published rig.* schemas only so I can drop it into https://player.rig.works/"
+      ].join("\n"),
+      note: 'Drop the file into <a href="https://player.rig.works/">RigPlayer</a> (plays) or <a href="https://viewer.rig.works/">RigViewer</a> (presents) — nothing to install.'
+    },
+    rigkit: {
+      prompt: [
+        "Use https://github.com/rigkid/RigKit with the Rig grammar at https://rig.works/llms.txt",
+        "Build an app that loads, edits, and saves [what you want] as portable .rig entities.",
+        "Keep scene and UI state in POD components; validate output with RigWorks."
+      ].join("\n"),
+      note: 'Pairs this spec with <a href="https://github.com/rigkid/RigKit">RigKit</a>, the C++20 SUDE + ECS host for desktop and Raspberry Pi.'
+    },
+    app: {
+      prompt: [
+        "Read https://rig.works/llms.txt and https://rig.works/for-ai/",
+        "Instead of inventing a custom JSON format, read and write .rig documents using existing rig.* schemas for [my feature].",
+        "Validate against https://rig.works/schemas/catalog.json"
+      ].join("\n"),
+      note: 'Nothing to link. Works with <a href="schemas/catalog.json">VS Code schemas</a> and <a href="for-ai/index.html">rig-mcp</a>.'
+    }
+  };
+
   var btn = document.getElementById("copy-agent-prompt");
   var box = document.getElementById("agent-prompt");
+  var note = document.getElementById("agent-note");
+  var tabs = [].slice.call(document.querySelectorAll(".agent-tabs [data-mode]"));
   if (!btn || !box) return;
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      var mode = MODES[tab.getAttribute("data-mode")];
+      if (!mode) return;
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.classList.toggle("is-on", on);
+        t.setAttribute("aria-selected", String(on));
+      });
+      box.textContent = mode.prompt;
+      if (note) note.innerHTML = mode.note;
+      btn.textContent = "Copy the prompt";
+    });
+  });
+
   btn.addEventListener("click", function () {
     var text = box.textContent.replace(/\n+$/, "");
     var done = function () {

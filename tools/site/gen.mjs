@@ -566,14 +566,10 @@ function nav(pageOut, current, currentId) {
       ? currentId
       : "";
   const dataHref = rel(pageOut, DATA_OUT) + (schemaId ? `#${schemaId}` : "");
-  // id="mode-read" only once (desktop) — cloud.js updates that link's hash.
-  const modes = (withId) =>
-    current === "data"
-      ? `<span class="modes" role="group" aria-label="Mode"><a${
-          withId ? ' id="mode-read"' : ""
-        } href="${rel(pageOut, HOME_OUT)}">Read</a><span class="here" aria-current="page">Data</span></span>`
-      : `<span class="modes" role="group" aria-label="Mode"><span class="here" aria-current="page">Read</span><a href="${dataHref}">Data</a></span>`;
-  const links = (withModeId) => `${modes(withModeId)}
+  const dataLink = `<a${
+    current === "data" ? ' class="here" aria-current="page"' : ""
+  } href="${dataHref}">Data</a>`;
+  const links = () => `${dataLink}
     ${item("Schemas", CATALOG_OUT, "schemas")}
     ${item("Docs", DOCS_OUT, "docs")}
     ${item("Examples", EXAMPLES_OUT, "examples")}
@@ -582,12 +578,12 @@ function nav(pageOut, current, currentId) {
   return `<nav>
   <a class="wordmark" href="${rel(pageOut, HOME_OUT)}">RigWorks</a>
   <span class="nav-links nav-desktop">
-    ${links(true)}
+    ${links()}
   </span>
   <details class="nav-menu">
     <summary aria-label="Menu">Menu</summary>
     <span class="nav-links">
-    ${links(false)}
+    ${links()}
     </span>
   </details>
 </nav>`;
@@ -1302,16 +1298,33 @@ function dataPage(ctx) {
 ${nav(pageOut, "data")}
 </header>
 <aside class="cloud-rail">
-  <nav class="cloud-crumbs" id="crumbs" aria-label="Zoom"></nav>
   <form class="cloud-find" role="search" onsubmit="return false">
     <input id="q" type="search" placeholder="Find a schema" autocomplete="off" spellcheck="false" aria-label="Find a schema" aria-controls="hits">
     <ul id="hits" hidden></ul>
   </form>
+  <nav class="cloud-crumbs" id="crumbs" aria-label="Zoom"></nav>
   <article id="card" class="cloud-card"></article>
 </aside>
 <div class="cloud-stage">
-  <canvas id="plot" aria-label="Schema graph. Each node is a schema. A line means one schema names another. Click a node to fly in."></canvas>
+  <canvas id="plot" aria-label="Schema graph. Each node is a schema. A line means one schema names another. Drag to spin, scroll to zoom, click a node to fly in."></canvas>
   <div id="tip" class="cloud-tip" hidden></div>
+  <div class="cloud-hud" aria-label="Graph controls">
+    <span id="cloud-hint" class="cloud-hint">Drag to spin · Scroll to zoom · Click a node</span>
+    <div class="cloud-controls" role="group" aria-label="View controls">
+      <button type="button" id="hud-zoom-in" title="Zoom in (+)" aria-label="Zoom in">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 3.2v9.6M3.2 8h9.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" id="hud-zoom-out" title="Zoom out (-)" aria-label="Zoom out">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.2 8h9.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" id="hud-spin" title="Pause idle spin (Space)" aria-label="Toggle idle spin" aria-pressed="true">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M12.6 8a4.6 4.6 0 1 1-1.35-3.25M12.6 3.3v2.3h-2.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" id="hud-reset" title="Reset view (R)" aria-label="Reset view">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="2.2" fill="currentColor"/><path d="M8 2.2v2.1M8 11.7v2.1M2.2 8h2.1M11.7 8h2.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
 </div>
 <p id="status" class="visually-hidden" aria-live="polite"></p>
 <nav class="cloud-index" aria-label="Schema index">
