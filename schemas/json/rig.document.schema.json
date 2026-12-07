@@ -510,6 +510,9 @@
               "rig.layout.page": {
                 "$ref": "./rig.layout.page.schema.json"
               },
+              "rig.layout.paragraph_override": {
+                "$ref": "./rig.layout.paragraph_override.schema.json"
+              },
               "rig.layout.paragraph_style": {
                 "$ref": "./rig.layout.paragraph_style.schema.json"
               },

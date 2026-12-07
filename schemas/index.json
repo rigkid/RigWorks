@@ -5268,6 +5268,21 @@
       ]
     },
     {
+      "id": "rig.layout.paragraph_override",
+      "maturity": "draft",
+      "summary": "Local paragraph formatting that replaces fields of the applied style. Format when present.",
+      "prose": "schemas/layout/paragraph-override.md",
+      "schema": "schemas/json/rig.layout.paragraph_override.schema.json",
+      "fields": [
+        {
+          "name": "mask",
+          "type": "integer",
+          "required": true,
+          "meaning": "Bit mask of overridden fields"
+        }
+      ]
+    },
+    {
       "id": "rig.layout.paragraph_style",
       "maturity": "stable",
       "summary": "Visual map for a rig.story.paragraph_style. Format when present.",

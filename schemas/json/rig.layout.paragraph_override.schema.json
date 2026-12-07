@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rig.works/schemas/rig.layout.paragraph_override.schema.json",
+  "title": "rig.layout.paragraph_override",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "mask": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "mask"
+  ],
+  "x-rig-maturity": "draft"
+}

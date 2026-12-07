@@ -1,6 +1,6 @@
 ---
 id: "rig.layout.paragraph_override"
-maturity: "fulfillment"
+maturity: "draft"
 summary: "Local paragraph formatting that replaces fields of the applied style. Format when present."
 fields:
   - name: "mask"
