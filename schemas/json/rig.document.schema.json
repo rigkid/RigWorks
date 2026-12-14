@@ -486,6 +486,9 @@
               "rig.layout.chrome": {
                 "$ref": "./rig.layout.chrome.schema.json"
               },
+              "rig.layout.conditions": {
+                "$ref": "./rig.layout.conditions.schema.json"
+              },
               "rig.layout.facing": {
                 "$ref": "./rig.layout.facing.schema.json"
               },

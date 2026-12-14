@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rig.works/schemas/rig.layout.conditions.schema.json",
+  "title": "rig.layout.conditions",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "enabled": {
+      "$ref": "./_defs.schema.json#/$defs/bool"
+    },
+    "padTop": {
+      "$ref": "./_defs.schema.json#/$defs/float"
+    },
+    "padRight": {
+      "$ref": "./_defs.schema.json#/$defs/float"
+    },
+    "padBottom": {
+      "$ref": "./_defs.schema.json#/$defs/float"
+    },
+    "padLeft": {
+      "$ref": "./_defs.schema.json#/$defs/float"
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "x-rig-maturity": "draft"
+}

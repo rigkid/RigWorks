@@ -22,6 +22,12 @@
     },
     "gutter": {
       "$ref": "./_defs.schema.json#/$defs/float"
+    },
+    "rows": {
+      "$ref": "./_defs.schema.json#/$defs/int"
+    },
+    "rowGutter": {
+      "$ref": "./_defs.schema.json#/$defs/float"
     }
   },
   "x-rig-maturity": "stable"

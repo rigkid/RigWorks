@@ -25,8 +25,7 @@ fields:
     absent: "0"
   - name: "rules"
     type: "array"
-    items:
-      type: "object"
+    itemsType: "object"
     meaning: "Optional. Ordered condition rules. Empty or absent = no rules"
 ---
 # `rig.layout.conditions`

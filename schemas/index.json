@@ -4939,6 +4939,56 @@
       ]
     },
     {
+      "id": "rig.layout.conditions",
+      "maturity": "draft",
+      "summary": "Declarative layout rules on a page item. Format when present. Solved on demand or during compose - never every frame.",
+      "prose": "schemas/layout/conditions.md",
+      "schema": "schemas/json/rig.layout.conditions.schema.json",
+      "fields": [
+        {
+          "name": "enabled",
+          "type": "bool",
+          "required": false,
+          "meaning": "Optional. When false, hosts keep the authored pose and skip this item. Absent = true",
+          "absent": "true"
+        },
+        {
+          "name": "padTop",
+          "type": "float",
+          "required": false,
+          "meaning": "Optional. Keep-out above the item in page units (float / stack rules). Absent = 0",
+          "absent": "0"
+        },
+        {
+          "name": "padRight",
+          "type": "float",
+          "required": false,
+          "meaning": "Optional. Keep-out to the right in page units. Absent = 0",
+          "absent": "0"
+        },
+        {
+          "name": "padBottom",
+          "type": "float",
+          "required": false,
+          "meaning": "Optional. Keep-out below the item in page units. Absent = 0",
+          "absent": "0"
+        },
+        {
+          "name": "padLeft",
+          "type": "float",
+          "required": false,
+          "meaning": "Optional. Keep-out to the left in page units. Absent = 0",
+          "absent": "0"
+        },
+        {
+          "name": "rules",
+          "type": "array<object>",
+          "required": false,
+          "meaning": "Optional. Ordered condition rules. Empty or absent = no rules"
+        }
+      ]
+    },
+    {
       "id": "rig.layout.facing",
       "maturity": "stable",
       "summary": "Facing-pages preference for a document. Format when present. Spreads are one or more pages in a row; spanning items stay parented to one page and print on every page of the same spread their footprint crosses.",
@@ -5074,7 +5124,7 @@
     {
       "id": "rig.layout.grid",
       "maturity": "stable",
-      "summary": "Document baseline grid and column defaults. Format when present. One entity per document.",
+      "summary": "Document baseline grid and modular column/row defaults. Format when present. One entity per document.",
       "prose": "schemas/layout/grid.md",
       "schema": "schemas/json/rig.layout.grid.schema.json",
       "fields": [
@@ -5117,6 +5167,20 @@
           "type": "float",
           "required": false,
           "meaning": "Optional. Column gutter in points"
+        },
+        {
+          "name": "rows",
+          "type": "int",
+          "required": false,
+          "meaning": "Optional. Modular row count inside the margin box. Absent = 1 (column-only grid)",
+          "absent": "1"
+        },
+        {
+          "name": "rowGutter",
+          "type": "float",
+          "required": false,
+          "meaning": "Optional. Row gutter in points. Absent = host default (typically same as gutter)",
+          "absent": "host default (typically same as gutter)"
         }
       ]
     },
