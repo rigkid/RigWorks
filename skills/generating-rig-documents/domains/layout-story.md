@@ -16,6 +16,7 @@ Load for: pages, masters, text frames, stories, styles, tables. Parent slice: [`
 | A named text style (meaning only) | `rig.story.paragraph_style` / `rig.story.character_style` - identity, `basedOn`, nothing visual |
 | The visual map for a story style | `rig.layout.paragraph_style` / `rig.layout.character_style` / `rig.layout.table_style`, keyed by `storyStyle` |
 | Page grid | `rig.layout.grid` |
+| Layout conditions on a page item | `rig.layout.conditions` (compose on the item; solve on demand, not every frame) |
 | A canvas text run (not editorial) | `rig.media.text`; on a contour, `rig.media.text_path` with the path as its own entity |
 | Webfont declaration | `rig.media.font_face`; source code / feature text is `rig.media.code` |
 
@@ -29,4 +30,4 @@ Load for: pages, masters, text frames, stories, styles, tables. Parent slice: [`
 
 ## Ids in this slice
 
-`rig.layout.page`, `rig.layout.master`, `rig.layout.applied_master`, `rig.layout.facing`, `rig.layout.section`, `rig.layout.chrome`, `rig.layout.layer`, `rig.layout.layer_ref`, `rig.layout.paragraph_style`, `rig.layout.paragraph_override`, `rig.layout.character_style`, `rig.layout.table_style`, `rig.layout.frame`, `rig.layout.frame_chain`, `rig.layout.text_wrap`, `rig.layout.grid`, `rig.story.flow`, `rig.story.paragraph`, `rig.story.paragraph_style`, `rig.story.character_style`, `rig.story.table`, `rig.media.text`, `rig.media.text_path`, `rig.media.font_face`, `rig.media.code`
+`rig.layout.page`, `rig.layout.master`, `rig.layout.applied_master`, `rig.layout.facing`, `rig.layout.section`, `rig.layout.chrome`, `rig.layout.layer`, `rig.layout.layer_ref`, `rig.layout.paragraph_style`, `rig.layout.paragraph_override`, `rig.layout.character_style`, `rig.layout.table_style`, `rig.layout.frame`, `rig.layout.frame_chain`, `rig.layout.text_wrap`, `rig.layout.grid`, `rig.layout.conditions`, `rig.story.flow`, `rig.story.paragraph`, `rig.story.paragraph_style`, `rig.story.character_style`, `rig.story.table`, `rig.media.text`, `rig.media.text_path`, `rig.media.font_face`, `rig.media.code`
