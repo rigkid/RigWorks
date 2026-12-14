@@ -113,6 +113,8 @@ Print spread - pages, masters, facing, visual style maps, text frames and thread
 | `rig.layout.table_style` | [layout/table-style.md](layout/table-style.md) |
 | `rig.layout.frame` | [layout/frame.md](layout/frame.md) |
 | `rig.layout.frame_chain` | [layout/frame-chain.md](layout/frame-chain.md) |
+| `rig.layout.grid` | [layout/grid.md](layout/grid.md) |
+| `rig.layout.conditions` | [layout/conditions.md](layout/conditions.md) |
 
 ### Place (civic / postal)
 
@@ -585,7 +587,7 @@ Hit points, items, spawn, and a save slot. Rules that change them stay in the ho
 
 ### Vision (NPU / detect)
 
-Compiled vision models and authored detect / segment / pose requests. Results, masks, and frame pixels are host cache. Fulfillment (Hailo HEF, GPU, CPU) is a host pack - not these schemas.
+Compiled vision models and authored detect / segment / pose / depth requests (with optional static or cascaded ROI). Results, masks, depth maps, and frame pixels are host cache. Fulfillment (Hailo HEF, ONNX Runtime, GPU, CPU) is a host pack - not these schemas.
 
 | Id | Doc |
 |----|-----|
@@ -594,6 +596,7 @@ Compiled vision models and authored detect / segment / pose requests. Results, m
 | `rig.vision.detect` | [vision/detect.md](vision/detect.md) |
 | `rig.vision.segment` | [vision/segment.md](vision/segment.md) |
 | `rig.vision.pose` | [vision/pose.md](vision/pose.md) |
+| `rig.vision.depth` | [vision/depth.md](vision/depth.md) |
 
 ### LLM (local chat)
 

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rig.works/schemas/rig.vision.depth.schema.json",
+  "title": "rig.vision.depth",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "source": {
+      "$ref": "./_defs.schema.json#/$defs/entity"
+    },
+    "model": {
+      "$ref": "./_defs.schema.json#/$defs/entity"
+    },
+    "scale": {
+      "type": "string",
+      "enum": [
+        "relative",
+        "metric"
+      ]
+    },
+    "roi": {
+      "$ref": "./_defs.schema.json#/$defs/entity"
+    },
+    "roiMargin": {
+      "type": "number",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "source"
+  ],
+  "x-rig-maturity": "draft"
+}

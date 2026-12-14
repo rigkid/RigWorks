@@ -17,6 +17,13 @@
     "maxResults": {
       "type": "integer",
       "minimum": 1
+    },
+    "roi": {
+      "$ref": "./_defs.schema.json#/$defs/entity"
+    },
+    "roiMargin": {
+      "type": "number",
+      "minimum": 0
     }
   },
   "required": [

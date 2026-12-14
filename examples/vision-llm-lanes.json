@@ -40,6 +40,50 @@
       }
     },
     {
+      "id": "facemesh-onnx",
+      "components": {
+        "rig.meta.named": {
+          "name": "facemesh-onnx",
+          "stableId": "facemesh-onnx"
+        },
+        "rig.media.asset_ref": {
+          "kind": "model",
+          "path": "models/face_mesh.onnx"
+        },
+        "rig.vision.model": {
+          "asset": "facemesh-onnx",
+          "task": "pose",
+          "targetArch": "cpu",
+          "inputWidth": 192,
+          "inputHeight": 192,
+          "inputChannels": 3,
+          "inputLayout": "nchw"
+        }
+      }
+    },
+    {
+      "id": "depth-onnx",
+      "components": {
+        "rig.meta.named": {
+          "name": "depth-onnx",
+          "stableId": "depth-onnx"
+        },
+        "rig.media.asset_ref": {
+          "kind": "model",
+          "path": "models/depth_anything_v2_vits.onnx"
+        },
+        "rig.vision.model": {
+          "asset": "depth-onnx",
+          "task": "depth",
+          "targetArch": "cpu",
+          "inputWidth": 518,
+          "inputHeight": 518,
+          "inputChannels": 3,
+          "inputLayout": "nchw"
+        }
+      }
+    },
+    {
       "id": "vision-device",
       "components": {
         "rig.meta.named": {
@@ -47,7 +91,7 @@
           "stableId": "vision-device"
         },
         "rig.vision.device": {
-          "backendPreference": "hailo"
+          "backendPreference": "auto"
         }
       }
     },
@@ -91,8 +135,41 @@
         "rig.vision.pose": {
           "source": "cam-frame",
           "model": "yolo-hef",
+          "target": "body",
           "scoreThreshold": 0.4,
           "maxResults": 4
+        }
+      }
+    },
+    {
+      "id": "pose-face",
+      "components": {
+        "rig.meta.named": {
+          "name": "pose-face",
+          "stableId": "pose-face"
+        },
+        "rig.vision.pose": {
+          "source": "cam-frame",
+          "model": "facemesh-onnx",
+          "target": "face",
+          "scoreThreshold": 0.5,
+          "maxResults": 4,
+          "roi": "detect-people",
+          "roiMargin": 0.25
+        }
+      }
+    },
+    {
+      "id": "depth-frame",
+      "components": {
+        "rig.meta.named": {
+          "name": "depth-frame",
+          "stableId": "depth-frame"
+        },
+        "rig.vision.depth": {
+          "source": "cam-frame",
+          "model": "depth-onnx",
+          "scale": "relative"
         }
       }
     },

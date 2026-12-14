@@ -464,3 +464,7 @@ An 84 HP EuroSynth case (finished width 426.4 mm, 60 mm deep, M3) and an 8 HP fa
 ## `kicad-pcb.json`
 
 A 30 x 20 mm LED board as it lands from a `.kicad_pcb`: board root with `source` pointing at the original file (the `.rigz` sidecar a writer merges onto), seven layers, three nets, and three parts - a pin header, a resistor, and an LED rotated 90 degrees in KiCad (`-90` about +Z here). Each pad is a terminal entity carrying both [`rig.circuit.pin`](../schemas/circuit/pin.md) and [`rig.pcb.pad`](../schemas/pcb/pad.md). Tracks, a via, a ground pour, an outline, and a silkscreen label that reads `{{reference}}`. A [`rig.sensor.gpio`](../schemas/sensor/gpio.md) entity drives BCM 17 and names header terminal 1 as its `terminal`. KiCad uuids are `stableId` - [docs/kicad.md](../docs/kicad.md).
+
+## `vision-llm-lanes.json`
+
+Both local AI lanes in one document: Lane A Vision (`rig.vision.device`, `rig.vision.model` for HEF and ONNX models, `rig.vision.detect`, `rig.vision.segment`, `rig.vision.pose` for body and cascaded `face` landmarks via `roi` + `roiMargin`, and monocular `rig.vision.depth`) beside Lane B Local LLM (`rig.llm.model` and `rig.llm.session`). Requests are authored POD; weights stay on `rig.media.asset_ref` and live outputs stay in host cache.

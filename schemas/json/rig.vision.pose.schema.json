@@ -11,12 +11,27 @@
     "model": {
       "$ref": "./_defs.schema.json#/$defs/entity"
     },
+    "target": {
+      "type": "string",
+      "enum": [
+        "body",
+        "face",
+        "hand"
+      ]
+    },
     "scoreThreshold": {
       "$ref": "./_defs.schema.json#/$defs/float"
     },
     "maxResults": {
       "type": "integer",
       "minimum": 1
+    },
+    "roi": {
+      "$ref": "./_defs.schema.json#/$defs/entity"
+    },
+    "roiMargin": {
+      "type": "number",
+      "minimum": 0
     }
   },
   "required": [
