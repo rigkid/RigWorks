@@ -45,8 +45,8 @@ Compose on the same entity as the page item (`rig.spatial.transform` + geometry)
 
 ### Rule object
 
-| Field | Type | Meaning |
-|-------|------|---------|
+| Rule key | Type | Meaning |
+|----------|------|---------|
 | `kind` | enum | Required. `left-to-left`, `right-to-right`, `top-to-top`, `bottom-to-bottom`, `center-x`, `center-y`, `fit-width`, `fit-height`, `fit-box`, `fit-grid-cell`, `shrink-to-text-height`, `float-top`, `float-left`, `below-ref`, `right-of-ref`, `snap-top-to-baseline` |
 | `target` | enum | Optional. What the rule aligns or fits to: `margin` (default), `trim`, `bleed`, `grid-cell`, `sibling`. Absent = `margin` |
 | `ref` | entity | Optional. Sibling entity for `sibling` / `below-ref` / `right-of-ref` |
